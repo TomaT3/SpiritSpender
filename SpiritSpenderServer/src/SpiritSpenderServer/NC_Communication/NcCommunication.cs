@@ -1,12 +1,13 @@
 ﻿namespace SpiritSpenderServer.NC_Communication
 {
     using System.ComponentModel;
-    using System.Composition;
+    using System.Globalization;
     using System.Reactive.Linq;
     using System.Reactive.Subjects;
     using HardwareControl;
     using Persistence.Positions;
     using SpiritSpenderServer.HardwareControl.EmergencyStop;
+    using SpiritSpenderServer.Interface.NcCommunication;
     using SpiritSpenderServer.NC_Communication.AxisConfigurations;
     using UnitsNet;
 
@@ -102,8 +103,8 @@
                     var newState = ToNcState(parts[0]);
                     SetNcState(newState);
                     string[] positions = parts[1].Substring(5).Split(',');
-                    var currentXPosition = Length.FromMillimeters(double.Parse(positions[0]));
-                    var currentYPosition = Length.FromMillimeters(double.Parse(positions[1]));
+                    var currentXPosition = Length.FromMillimeters(double.Parse(positions[0], CultureInfo.InvariantCulture));
+                    var currentYPosition = Length.FromMillimeters(double.Parse(positions[1], CultureInfo.InvariantCulture));
                     CurrentAxisPosition = new Position() { X = currentXPosition, Y = currentYPosition };
                     PositionChanged?.Invoke(CurrentAxisPosition);
                 }
@@ -243,7 +244,7 @@
             var ncCommand = FAST_POSITIONING;
             foreach (var axisPosition in axisPositions)
             {
-                ncCommand += $" {axisPosition.AxisName}{axisPosition.Position.Millimeters}";
+                ncCommand += string.Create(CultureInfo.InvariantCulture, $" {axisPosition.AxisName}{axisPosition.Position.Millimeters}");
             }
 
             return ncCommand;

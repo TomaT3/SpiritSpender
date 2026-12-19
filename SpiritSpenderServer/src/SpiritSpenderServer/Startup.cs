@@ -17,6 +17,7 @@ using SpiritSpenderServer.HardwareControl.SpiritSpenderControl;
 using SpiritSpenderServer.HardwareControl.StatusLamp;
 using SpiritSpenderServer.HostedServices;
 using SpiritSpenderServer.Interface.HardwareControl;
+using SpiritSpenderServer.Interface.NcCommunication;
 using SpiritSpenderServer.Persistence;
 using SpiritSpenderServer.Persistence.DriveSettings;
 using SpiritSpenderServer.Persistence.Positions;
@@ -62,7 +63,6 @@ public class Startup
         services.AddSingleton<IShotGlassPositionSettingsConfiguration, ShotGlassPositionSettingsConfiguration>();
 
         services.AddSingleton<INcCommunication, NcCommunication>();
-        services.AddSingleton<ISerialCommunication, SerialCommunication>();
         services.AddSingleton<IXAxisConfiguration, XAxisConfiguration>();
         services.AddSingleton<IYAxisConfiguration, YAxisConfiguration>();
 
@@ -99,6 +99,7 @@ public class Startup
         {
             services.AddSingleton<IGpioControllerFacade, GpioControllerFacade>();
             services.AddSingleton<IGpioPinFactory, GpioPinFactory>();
+            services.AddSingleton<ISerialCommunication, SerialCommunication>();
         }
 
         // Register the Swagger generator, defining 1 or more Swagger documents

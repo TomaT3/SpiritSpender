@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpiritSpenderServer.Interfa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpiritSpenderServer.Simulation", "SpiritSpenderServer.Simulation\SpiritSpenderServer.Simulation.csproj", "{649CE162-C0D9-411B-92F7-EEDA0DA7E3D7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpiritSpenderServer.Tests", "SpiritSpenderServer.Tests\SpiritSpenderServer.Tests.csproj", "{104D690B-A7C3-4233-83F4-8CD5B096FD17}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,10 @@ Global
 		{649CE162-C0D9-411B-92F7-EEDA0DA7E3D7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{649CE162-C0D9-411B-92F7-EEDA0DA7E3D7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{649CE162-C0D9-411B-92F7-EEDA0DA7E3D7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{104D690B-A7C3-4233-83F4-8CD5B096FD17}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{104D690B-A7C3-4233-83F4-8CD5B096FD17}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{104D690B-A7C3-4233-83F4-8CD5B096FD17}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{104D690B-A7C3-4233-83F4-8CD5B096FD17}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

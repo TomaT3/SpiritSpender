@@ -42,7 +42,16 @@ tbd
     - Setup: setup hardware / change settings
     - Automatic: tell how much to fill in each glas and start filling process
 
+## Development without hardware
+Tests run completely without hardware and without a database. They need the .NET 7 runtime; with only a newer one installed, set `DOTNET_ROLL_FORWARD=Major`:
+```
+cd SpiritSpenderServer/src
+dotnet test SpiritSpenderServer.Tests
+```
 
-
-
-
+To run the whole server in simulation mode (GPIOs and the ESP32 with FluidNC are simulated), start it together with MongoDB:
+```
+cd SpiritSpenderServer/src
+docker compose up --build spiritspenderserver mongo
+```
+The API is then available at http://localhost:5000/swagger.

@@ -5,13 +5,7 @@ using System.IO.Ports;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using Microsoft.Extensions.Options;
-
-public interface ISerialCommunication
-{
-    event Action<string>? MessageReceived;
-    public Task StartAsync();
-    void Write(string text);
-}
+using SpiritSpenderServer.Interface.NcCommunication;
 
 public class SerialCommunication : ISerialCommunication
 {
