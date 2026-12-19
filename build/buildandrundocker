@@ -1,8 +1,6 @@
-## build docker
-docker build -f pi.dockerfile -t tomat3/spiritspender:pi .
-docker build --platform linux/arm64 -f pi.client.Dockerfile -t tomat3/spiritspender:client .
-docker push tomat3/spiritspender:pi
-docker push tomat3/spiritspender:client
+## build docker (releases are built and pushed by GitHub Actions when a version tag is pushed)
+docker build --platform linux/arm64 -f SpiritSpenderServer/src/pi.dockerfile --build-arg versionString=<version> -t ghcr.io/tomat3/spiritspender-server:<version> SpiritSpenderServer/src
+docker build --platform linux/arm64 -f SpiritSpenderClient/pi.client.Dockerfile -t ghcr.io/tomat3/spiritspender-client:<version> SpiritSpenderClient
 
 
 ## run docker on pi
@@ -12,7 +10,7 @@ docker rm spiritspenderclient
 docker stop spiritspenderserver
 docker rm spiritspenderserver
 
-docker run --privileged -d --restart always --name spiritspenderserver -v spiritspender-data:/app/data -p 5000:80 tomat3/spiritspender:server-<version>
-docker run --privileged -d --restart always --name spiritspenderclient -p 4200:80 tomat3/spiritspender:client-<version>
+docker run --privileged -d --restart always --name spiritspenderserver -v spiritspender-data:/app/data -p 5000:80 ghcr.io/tomat3/spiritspender-server:<version>
+docker run --privileged -d --restart always --name spiritspenderclient -p 4200:80 ghcr.io/tomat3/spiritspender-client:<version>
 
 docker container stop $(docker container list -q)

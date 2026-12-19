@@ -2,7 +2,7 @@ version: '3.4'
 
 services:
   spiritspenderserver:
-    image: tomat3/spiritspender:pi
+    image: ghcr.io/tomat3/spiritspender-server:latest
     volumes:
       - spiritspender-data:/app/data
 

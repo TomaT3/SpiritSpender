@@ -10,6 +10,7 @@ on:
     paths:
       - 'SpiritSpenderClient/**'
       - '.github/workflows/build-and-test-client.yml'
+  workflow_call:
 
 permissions:
   contents: read
