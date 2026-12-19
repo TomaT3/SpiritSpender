@@ -98,7 +98,8 @@ public class ShotGlassPositionsController : ControllerBase
         if (positionSetting == null || positionSetting.Position == null)
             return new NotFoundResult();
 
-        await _automaticMode.DriveToPositionAsync(positionSetting.Position);
+        if (!await _automaticMode.DriveToPositionAsync(positionSetting.Position))
+            return Conflict("Position not reached: emergency stop, alarm or missing reference drive.");
 
         return new OkObjectResult(new OkResult());
     }

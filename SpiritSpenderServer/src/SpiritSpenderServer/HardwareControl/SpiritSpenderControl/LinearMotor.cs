@@ -23,6 +23,9 @@ public class LinearMotor : ILinearMotor
 
     public async Task<bool> DriveForwardAsync(Duration drivingTime, CancellationToken token)
     {
+        if (token.IsCancellationRequested)
+            return false;
+
         DriveForward();
         var drivingSuccesfull = await Convert.ToInt32(drivingTime.Milliseconds).DelayExceptionFree(token);
         StopMotor();
@@ -31,6 +34,9 @@ public class LinearMotor : ILinearMotor
 
     public async Task<bool> DriveBackwardAsync(Duration drivingTime, CancellationToken token)
     {
+        if (token.IsCancellationRequested)
+            return false;
+
         DriveBackward();
         var drivingSuccesfull = await Convert.ToInt32(drivingTime.Milliseconds).DelayExceptionFree(token);
         StopMotor();

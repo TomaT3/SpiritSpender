@@ -12,4 +12,5 @@ public class YAxisConfiguration : AxisConfiguration, IYAxisConfiguration
     }
 
     public override string AxisName => "Y";
+    public override Length StepSize => Length.FromMillimeters(0.02);
 }

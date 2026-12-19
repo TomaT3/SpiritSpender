@@ -29,7 +29,7 @@
 
         private static bool IsMaxSpeedReached(double distance, double acceleration, double travelSpeed)
         {
-            var maxReachableSpeed = Math.Sqrt(distance / acceleration);
+            var maxReachableSpeed = Math.Sqrt(distance * acceleration);
             return maxReachableSpeed > travelSpeed;
         }
 

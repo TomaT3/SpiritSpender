@@ -20,6 +20,10 @@ public class SpiritDispenserControl : ISpiritDispenserControl
     private System.Timers.Timer? _spiritDispenserRefilledTimer;
     private CancellationTokenSource _cancelMovementTokensource;
 
+    // Guards token source, position and status, so a movement that ends while the emergency stop is pressed
+    // does not overwrite the state set by the emergency stop
+    private readonly object _lock = new();
+
     public SpiritDispenserControl(ISpiritDispenserSettingRepository dispenserSettingRepository, IEmergencyStop emergencyStop, IGpioPinFactory gpioPinFactory)
     {
         _name = "SpiritDispenser";
@@ -67,122 +71,166 @@ public class SpiritDispenserControl : ISpiritDispenserControl
 
     public async Task ReferenceDriveAsync()
     {
-        if (_emergencyStop.EmergencyStopPressed)
+        if (!TryStartMovement(out var token))
             return;
 
-        CurrentPosition = SpiritDispenserPosition.Undefined;
-        _currentStatus.OnNext(Status.NotReady);
+        lock (_lock)
+        {
+            if (token.IsCancellationRequested)
+                return;
+
+            CurrentPosition = SpiritDispenserPosition.Undefined;
+            _currentStatus.OnNext(Status.NotReady);
+        }
 
         var timeToMoveMotorCompletelyUp = SpiritDispenserSetting.DriveTimeFromReleaseToHomePosition + SpiritDispenserSetting.DriveTimeFromHomePosToBottleChange;
-        var drivingSuccessfully = await _spiritSpenderMotor.DriveForwardAsync(timeToMoveMotorCompletelyUp, _cancelMovementTokensource.Token);
-        CheckDrivingResult(drivingSuccessfully, SpiritDispenserPosition.BottleChange);
+        await _spiritSpenderMotor.DriveForwardAsync(timeToMoveMotorCompletelyUp, token);
+        FinishMovement(SpiritDispenserPosition.BottleChange, token);
     }
 
-    public async Task FillGlas()
+    public async Task<bool> FillGlas()
     {
-        if (_emergencyStop.EmergencyStopPressed)
-            return;
+        if (!TryStartMovement(out var token))
+            return false;
 
         _waitHandleSpiritDispenserRefilled.WaitOne();
 
-        await ReleaseSpirit();
-        await Convert.ToInt32(SpiritDispenserSetting.WaitTimeUntilSpiritIsReleased.Milliseconds).DelayExceptionFree(_cancelMovementTokensource.Token);
-        await CloseSpiritSpender();
+        var isPoured = await PourAsync(token);
+        if (isPoured)
+            StartRefillTimer(SpiritDispenserSetting.WaitTimeUntilSpiritIsRefilled);
+        else
+            _waitHandleSpiritDispenserRefilled.Set();
 
-        StartRefillTimer(SpiritDispenserSetting.WaitTimeUntilSpiritIsRefilled);
+        return isPoured;
+    }
+
+    private async Task<bool> PourAsync(CancellationToken token)
+    {
+        await ReleaseSpirit(token);
+        if (CurrentPosition != SpiritDispenserPosition.ReleaseSpirit)
+            return false; // aborted or not referenced
+
+        await Convert.ToInt32(SpiritDispenserSetting.WaitTimeUntilSpiritIsReleased.Milliseconds).DelayExceptionFree(token);
+        await CloseSpiritSpender(token);
+        return !token.IsCancellationRequested;
     }
 
     public async Task GoToBottleChangePosition()
     {
-        if (_emergencyStop.EmergencyStopPressed)
+        if (!TryStartMovement(out var token))
             return;
 
         if (CurrentPosition == SpiritDispenserPosition.ReleaseSpirit)
-            await FromReleaseToHomePosition();
+            await FromReleaseToHomePosition(token);
 
         if (CurrentPosition == SpiritDispenserPosition.Home)
-            await FromHomeToBottleChangePosition();
+            await FromHomeToBottleChangePosition(token);
     }
 
     public async Task ReleaseSpirit()
     {
-        if (_emergencyStop.EmergencyStopPressed)
-            return;
+        if (TryStartMovement(out var token))
+            await ReleaseSpirit(token);
+    }
 
+    private async Task ReleaseSpirit(CancellationToken token)
+    {
         if (CurrentPosition == SpiritDispenserPosition.BottleChange)
-            await FromBottleChangeToHomePosition();
+            await FromBottleChangeToHomePosition(token);
 
         if (CurrentPosition == SpiritDispenserPosition.Home)
-            await FromHomeToReleasePosition();
+            await FromHomeToReleasePosition(token);
     }
 
     public async Task CloseSpiritSpender()
     {
-        if (_emergencyStop.EmergencyStopPressed)
-            return;
+        if (TryStartMovement(out var token))
+            await CloseSpiritSpender(token);
+    }
 
+    private async Task CloseSpiritSpender(CancellationToken token)
+    {
         if (CurrentPosition == SpiritDispenserPosition.ReleaseSpirit)
-            await FromReleaseToHomePosition();
+            await FromReleaseToHomePosition(token);
 
         if (CurrentPosition == SpiritDispenserPosition.BottleChange)
-            await FromBottleChangeToHomePosition();
+            await FromBottleChangeToHomePosition(token);
     }
 
-    private async Task FromHomeToReleasePosition()
+    private async Task FromHomeToReleasePosition(CancellationToken token)
     {
-        var drivingSuccessfully = await _spiritSpenderMotor.DriveBackwardAsync(SpiritDispenserSetting.DriveTimeFromHomeToReleasePosition, _cancelMovementTokensource.Token);
-        CheckDrivingResult(drivingSuccessfully, SpiritDispenserPosition.ReleaseSpirit);
+        await _spiritSpenderMotor.DriveBackwardAsync(SpiritDispenserSetting.DriveTimeFromHomeToReleasePosition, token);
+        FinishMovement(SpiritDispenserPosition.ReleaseSpirit, token);
     }
 
-    private async Task FromReleaseToHomePosition()
+    private async Task FromReleaseToHomePosition(CancellationToken token)
     {
-        var drivingSuccessfully = await _spiritSpenderMotor.DriveForwardAsync(SpiritDispenserSetting.DriveTimeFromReleaseToHomePosition, _cancelMovementTokensource.Token);
-        CheckDrivingResult(drivingSuccessfully, SpiritDispenserPosition.Home);
+        await _spiritSpenderMotor.DriveForwardAsync(SpiritDispenserSetting.DriveTimeFromReleaseToHomePosition, token);
+        FinishMovement(SpiritDispenserPosition.Home, token);
     }
 
-    private async Task FromHomeToBottleChangePosition()
+    private async Task FromHomeToBottleChangePosition(CancellationToken token)
     {
-        var drivingSuccessfully = await _spiritSpenderMotor.DriveForwardAsync(SpiritDispenserSetting.DriveTimeFromHomePosToBottleChange, _cancelMovementTokensource.Token);
-        CheckDrivingResult(drivingSuccessfully, SpiritDispenserPosition.BottleChange);
+        await _spiritSpenderMotor.DriveForwardAsync(SpiritDispenserSetting.DriveTimeFromHomePosToBottleChange, token);
+        FinishMovement(SpiritDispenserPosition.BottleChange, token);
     }
 
-    private async Task FromBottleChangeToHomePosition()
+    private async Task FromBottleChangeToHomePosition(CancellationToken token)
     {
-        var drivingSuccessfully = await _spiritSpenderMotor.DriveBackwardAsync(SpiritDispenserSetting.DriveTimeFromBottleChangeToHomePos, _cancelMovementTokensource.Token);
-        CheckDrivingResult(drivingSuccessfully, SpiritDispenserPosition.Home);
+        await _spiritSpenderMotor.DriveBackwardAsync(SpiritDispenserSetting.DriveTimeFromBottleChangeToHomePos, token);
+        FinishMovement(SpiritDispenserPosition.Home, token);
     }
 
-    private void CheckDrivingResult(bool drivingResult, SpiritDispenserPosition newPosition)
+    /// <summary>The token is cancelled by the emergency stop, so all steps of a movement have to use the same one.</summary>
+    private bool TryStartMovement(out CancellationToken token)
     {
-        if (drivingResult)
+        lock (_lock)
         {
-            _currentStatus.OnNext(Status.Ready);
-            CurrentPosition = newPosition;
+            token = _cancelMovementTokensource.Token;
+            return !_emergencyStop.EmergencyStopPressed;
         }
-        else
+    }
+
+    private void FinishMovement(SpiritDispenserPosition newPosition, CancellationToken token)
+    {
+        lock (_lock)
         {
-            _currentStatus.OnNext(Status.NotReady);
-            CurrentPosition = SpiritDispenserPosition.Undefined;
+            if (token.IsCancellationRequested)
+                return; // the emergency stop has already set position and status
+
+            CurrentPosition = newPosition;
+            _currentStatus.OnNext(Status.Ready);
         }
     }
 
     private void EmergencyStopPressedChanged(bool emergencyStopPressed)
     {
         if (emergencyStopPressed)
+        {
             StopMovement();
+        }
+        else
+        {
+            lock (_lock)
+            {
+                if (CurrentPosition == SpiritDispenserPosition.Undefined)
+                    _currentStatus.OnNext(Status.NotReady);
+            }
+        }
     }
 
     private void StopMovement()
     {
-        try
+        CancellationTokenSource movement;
+        lock (_lock)
         {
-            _cancelMovementTokensource.Cancel();
-        }
-        finally
-        {
+            movement = _cancelMovementTokensource;
             _cancelMovementTokensource = new CancellationTokenSource();
+            CurrentPosition = SpiritDispenserPosition.Undefined; // requires a new reference drive
         }
 
+        movement.Cancel();
+        _currentStatus.OnNext(Status.Error);
         _waitHandleSpiritDispenserRefilled.Set();
     }
 

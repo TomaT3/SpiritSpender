@@ -10,7 +10,8 @@ public interface ISpiritDispenserControl : IComponentWithStatus
     Task UpdateSettingsAsync(SpiritDispenserSetting setting);
     Task ReferenceDriveAsync();
     Task GoToBottleChangePosition();
-    Task FillGlas();
+    /// <summary>Returns false if the shot was not poured completely.</summary>
+    Task<bool> FillGlas();
     Task CloseSpiritSpender();
     Task ReleaseSpirit();
 
