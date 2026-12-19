@@ -1,7 +1,5 @@
 namespace SpiritSpenderServer;
 
-using ioBroker.net;
-using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
 using MongoDB.Bson.Serialization;
 using NC_Communication;
@@ -19,7 +17,6 @@ using SpiritSpenderServer.HostedServices;
 using SpiritSpenderServer.Interface.HardwareControl;
 using SpiritSpenderServer.Interface.NcCommunication;
 using SpiritSpenderServer.Persistence;
-using SpiritSpenderServer.Persistence.DriveSettings;
 using SpiritSpenderServer.Persistence.Positions;
 using SpiritSpenderServer.Persistence.Serialization;
 using SpiritSpenderServer.Persistence.SpiritDispenserSettings;
@@ -50,7 +47,6 @@ public class Startup
 
         BsonSerializer.RegisterSerializationProvider(new UnitNetSerializationProvider());
         services.AddSingleton<ISpiritSpenderDBContext, SpiritSpenderDBContext>();
-        services.AddSingleton<IDriveSettingRepository, DriveSettingRepository>();
         services.AddSingleton<ISpiritDispenserSettingRepository, SpiritDispenserSettingRepository>();
         services.AddSingleton<IShotGlassPositionSettingRepository, ShotGlassPositionSettingRepository>();
         services.AddSingleton<IStatusLampSettingRepository, StatusLampSettingRepository>();
@@ -68,13 +64,6 @@ public class Startup
 
         services.AddSingleton<AxisHubInformer>();
         services.AddSingleton<NcCommunicationHubInformer>();
-
-
-        services.AddSingleton<IIoBrokerDotNet, IoBrokerDotNet>(sp =>
-        {
-            var ioBrokerSettings = sp.GetRequiredService<IOptions<IoBroker>>().Value;
-            return new IoBrokerDotNet(ioBrokerSettings.ConnectionUrl);
-        });
 
         RegisterHostedServices(services);
 
@@ -146,6 +135,5 @@ public class Startup
         services.AddHostedService<GpioComponentsStartup>();
         services.AddHostedService<StausObserverStartup>();
         services.AddHostedService<SignalRInformers>();
-        services.AddHostedService<IoBrokerCommunicationService>();
     }
 }
