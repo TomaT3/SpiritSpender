@@ -4,9 +4,10 @@ import { StatusLampApiService } from 'src/app/setup/services/status-lamp-api.ser
 import { CopyHelper } from 'src/app/shared/Helpers/CopyHelper';
 
 @Component({
-  selector: 'app-status-lamp-settings',
-  templateUrl: './status-lamp-settings.component.html',
-  styleUrls: ['./status-lamp-settings.component.scss']
+    selector: 'app-status-lamp-settings',
+    templateUrl: './status-lamp-settings.component.html',
+    styleUrls: ['./status-lamp-settings.component.scss'],
+    standalone: false
 })
 export class StatusLampSettingsComponent implements OnInit {
   serverSettingValue: StatusLampSetting;

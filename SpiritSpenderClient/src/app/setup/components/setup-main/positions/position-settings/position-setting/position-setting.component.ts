@@ -4,9 +4,10 @@ import { ShotGlassPositionsApiService } from 'src/app/shared/services/shot-glass
 import { CopyHelper } from 'src/app/shared/Helpers/CopyHelper';
 
 @Component({
-  selector: 'app-position-setting',
-  templateUrl: './position-setting.component.html',
-  styleUrls: ['./position-setting.component.scss']
+    selector: 'app-position-setting',
+    templateUrl: './position-setting.component.html',
+    styleUrls: ['./position-setting.component.scss'],
+    standalone: false
 })
 export class PositionSettingComponent implements OnInit {
   @Input() positionNumber: number;

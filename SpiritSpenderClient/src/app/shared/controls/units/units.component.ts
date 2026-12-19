@@ -4,10 +4,11 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import {take} from 'rxjs/operators';
 
 @Component({
-  selector: 'app-units',
-  templateUrl: './units.component.html',
-  styleUrls: ['./units.component.scss'],
-  encapsulation: ViewEncapsulation.None
+    selector: 'app-units',
+    templateUrl: './units.component.html',
+    styleUrls: ['./units.component.scss'],
+    encapsulation: ViewEncapsulation.None,
+    standalone: false
 })
 export class UnitsComponent implements OnInit {
   @Input() title: string;

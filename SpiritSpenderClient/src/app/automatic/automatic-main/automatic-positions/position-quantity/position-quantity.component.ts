@@ -3,9 +3,10 @@ import { Quantity } from 'src/app/shared/types/position-settings';
 import { ShotGlassPositionsApiService } from 'src/app/shared/services/shot-glass-positions-api.service';
 
 @Component({
-  selector: 'app-position-quantity',
-  templateUrl: './position-quantity.component.html',
-  styleUrls: ['./position-quantity.component.scss']
+    selector: 'app-position-quantity',
+    templateUrl: './position-quantity.component.html',
+    styleUrls: ['./position-quantity.component.scss'],
+    standalone: false
 })
 export class PositionQuantityComponent implements OnInit {
   @Input() positionNumber: number;

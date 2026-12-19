@@ -6,9 +6,10 @@ import { AutomaticApiService } from '../services/automatic-api.service';
 import { AutomaticPositionsComponent } from './automatic-positions/automatic-positions.component';
 
 @Component({
-  selector: 'app-automatic-main',
-  templateUrl: './automatic-main.component.html',
-  styleUrls: ['./automatic-main.component.scss']
+    selector: 'app-automatic-main',
+    templateUrl: './automatic-main.component.html',
+    styleUrls: ['./automatic-main.component.scss'],
+    standalone: false
 })
 export class AutomaticMainComponent implements OnInit, OnDestroy {
 

@@ -4,9 +4,10 @@ import { NcCommunicationApiService } from 'src/app/shared/services/nc-communicat
 import { NcCommunicationSignalRService } from 'src/app/shared/services/signal-r/nc-communication-signal-r.service';
 
 @Component({
-  selector: 'app-nc-communication',
-  templateUrl: './nc-communication.component.html',
-  styleUrls: ['./nc-communication.component.scss']
+    selector: 'app-nc-communication',
+    templateUrl: './nc-communication.component.html',
+    styleUrls: ['./nc-communication.component.scss'],
+    standalone: false
 })
 export class NcCommunicationComponent implements OnInit, OnDestroy {
 

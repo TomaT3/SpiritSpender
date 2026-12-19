@@ -3,9 +3,10 @@ import { ShotGlassPositionsApiService } from 'src/app/shared/services/shot-glass
 import { PositionSettting } from 'src/app/shared/types/position-settings';
 
 @Component({
-  selector: 'app-automatic-positions',
-  templateUrl: './automatic-positions.component.html',
-  styleUrls: ['./automatic-positions.component.scss']
+    selector: 'app-automatic-positions',
+    templateUrl: './automatic-positions.component.html',
+    styleUrls: ['./automatic-positions.component.scss'],
+    standalone: false
 })
 export class AutomaticPositionsComponent implements OnInit {
 

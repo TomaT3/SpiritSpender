@@ -4,9 +4,10 @@ import { SpiritDispenserSetting, SpiritDispenserTexts } from 'src/app/setup/type
 import { CopyHelper } from 'src/app/shared/Helpers/CopyHelper';
 
 @Component({
-  selector: 'app-spirit-dispenser-settings',
-  templateUrl: './spirit-dispenser-settings.component.html',
-  styleUrls: ['./spirit-dispenser-settings.component.scss']
+    selector: 'app-spirit-dispenser-settings',
+    templateUrl: './spirit-dispenser-settings.component.html',
+    styleUrls: ['./spirit-dispenser-settings.component.scss'],
+    standalone: false
 })
 export class SpiritDispenserSettingsComponent implements OnInit {
   serverSettingValue: SpiritDispenserSetting;

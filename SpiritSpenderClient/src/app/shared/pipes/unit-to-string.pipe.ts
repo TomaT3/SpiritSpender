@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'unitToString'
+    name: 'unitToString',
+    standalone: false
 })
 export class UnitToStringPipe implements PipeTransform {
 
