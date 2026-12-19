@@ -6,8 +6,8 @@ import { EnumToArrayPipe } from './pipes/enum-to-array.pipe';
 import { ShotGlassPositionsApiService } from './services/shot-glass-positions-api.service';
 import { SafePipe } from './pipes/safe.pipe';
 import { UnitsComponent } from './controls/units/units.component';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
+import { MatLegacyFormFieldModule as MatFormFieldModule } from '@angular/material/legacy-form-field';
+import { MatLegacyInputModule as MatInputModule } from '@angular/material/legacy-input';
 
 @NgModule({
   declarations: [PageNotFoundComponent, UnitToStringPipe, EnumToArrayPipe, SafePipe, UnitsComponent],
