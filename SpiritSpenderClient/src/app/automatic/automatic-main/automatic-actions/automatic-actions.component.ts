@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AutomaticApiService } from '../../services/automatic-api.service';
 
 @Component({
     selector: 'app-automatic-actions',
     templateUrl: './automatic-actions.component.html',
     styleUrls: ['./automatic-actions.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AutomaticActionsComponent implements OnInit {

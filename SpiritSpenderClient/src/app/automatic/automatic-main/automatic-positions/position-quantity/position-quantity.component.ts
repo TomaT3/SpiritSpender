@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, HostListener } from '@angular/core';
+import { Component, OnInit, Input, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { Quantity } from 'src/app/shared/types/position-settings';
 import { ShotGlassPositionsApiService } from 'src/app/shared/services/shot-glass-positions-api.service';
 
@@ -6,6 +6,7 @@ import { ShotGlassPositionsApiService } from 'src/app/shared/services/shot-glass
     selector: 'app-position-quantity',
     templateUrl: './position-quantity.component.html',
     styleUrls: ['./position-quantity.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class PositionQuantityComponent implements OnInit {

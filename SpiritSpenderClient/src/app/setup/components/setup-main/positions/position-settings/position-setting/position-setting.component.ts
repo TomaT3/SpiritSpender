@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Quantity, Position, PositionSettting } from 'src/app/shared/types/position-settings';
 import { ShotGlassPositionsApiService } from 'src/app/shared/services/shot-glass-positions-api.service';
 import { CopyHelper } from 'src/app/shared/Helpers/CopyHelper';
@@ -7,6 +7,7 @@ import { CopyHelper } from 'src/app/shared/Helpers/CopyHelper';
     selector: 'app-position-setting',
     templateUrl: './position-setting.component.html',
     styleUrls: ['./position-setting.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class PositionSettingComponent implements OnInit {

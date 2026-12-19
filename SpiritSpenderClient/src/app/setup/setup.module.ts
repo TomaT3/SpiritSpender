@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { provideHttpClient, withInterceptorsFromDi } from  '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from  '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { SetupRoutingModule } from './setup-routing.module';
@@ -29,5 +29,5 @@ import { NcCommunicationComponent } from './components/setup-main/nc-communicati
         MatFormFieldModule,
         MatInputModule,
         MatButtonModule,
-        SharedModule], providers: [provideHttpClient(withInterceptorsFromDi())] })
+        SharedModule], providers: [provideHttpClient(withXhr(), withInterceptorsFromDi())] })
 export class SetupModule { }

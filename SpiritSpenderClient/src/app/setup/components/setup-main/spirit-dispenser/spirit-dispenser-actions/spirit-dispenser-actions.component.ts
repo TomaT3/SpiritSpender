@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { SpiritDispenserApiService } from 'src/app/setup/services/spirit-dispenser-api.service';
 
 @Component({
     selector: 'app-spirit-dispenser-actions',
     styleUrls: ['./spirit-dispenser-actions.component.scss'],
     templateUrl: './spirit-dispenser-actions.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class SpiritDispenserActionsComponent {

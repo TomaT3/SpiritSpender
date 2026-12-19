@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, NgZone, ViewChild, ElementRef, ViewEncapsulation  } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, NgZone, ViewChild, ElementRef, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { UnitsType } from 'src/app/shared/types/units-type';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import {take} from 'rxjs/operators';
@@ -8,6 +8,7 @@ import {take} from 'rxjs/operators';
     templateUrl: './units.component.html',
     styleUrls: ['./units.component.scss'],
     encapsulation: ViewEncapsulation.None,
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class UnitsComponent implements OnInit {

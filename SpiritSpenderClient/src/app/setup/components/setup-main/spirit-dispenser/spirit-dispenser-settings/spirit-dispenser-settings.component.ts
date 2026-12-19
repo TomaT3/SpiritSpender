@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { SpiritDispenserApiService } from 'src/app/setup/services/spirit-dispenser-api.service';
 import { SpiritDispenserSetting, SpiritDispenserTexts } from 'src/app/setup/types/spirit-dispenser-setting';
 import { CopyHelper } from 'src/app/shared/Helpers/CopyHelper';
@@ -7,6 +7,7 @@ import { CopyHelper } from 'src/app/shared/Helpers/CopyHelper';
     selector: 'app-spirit-dispenser-settings',
     templateUrl: './spirit-dispenser-settings.component.html',
     styleUrls: ['./spirit-dispenser-settings.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class SpiritDispenserSettingsComponent implements OnInit {

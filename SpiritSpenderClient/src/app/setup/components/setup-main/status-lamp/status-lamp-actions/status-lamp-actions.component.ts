@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { StatusLampApiService } from 'src/app/setup/services/status-lamp-api.service';
 
 @Component({
     selector: 'app-status-lamp-actions',
     templateUrl: './status-lamp-actions.component.html',
     styleUrls: ['./status-lamp-actions.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class StatusLampActionsComponent {

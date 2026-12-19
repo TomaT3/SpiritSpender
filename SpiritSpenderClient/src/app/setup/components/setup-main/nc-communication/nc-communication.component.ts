@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { NcCommunicationApiService } from 'src/app/shared/services/nc-communication-api.service';
 import { NcCommunicationSignalRService } from 'src/app/shared/services/signal-r/nc-communication-signal-r.service';
@@ -7,6 +7,7 @@ import { NcCommunicationSignalRService } from 'src/app/shared/services/signal-r/
     selector: 'app-nc-communication',
     templateUrl: './nc-communication.component.html',
     styleUrls: ['./nc-communication.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class NcCommunicationComponent implements OnInit, OnDestroy {

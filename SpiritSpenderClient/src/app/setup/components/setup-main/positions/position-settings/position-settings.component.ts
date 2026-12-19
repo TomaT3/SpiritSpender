@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ShotGlassPositionsApiService } from 'src/app/shared/services/shot-glass-positions-api.service';
 import { PositionSettting } from 'src/app/shared/types/position-settings';
 
@@ -6,6 +6,7 @@ import { PositionSettting } from 'src/app/shared/types/position-settings';
     selector: 'app-position-settings',
     templateUrl: './position-settings.component.html',
     styleUrls: ['./position-settings.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class PositionSettingsComponent implements OnInit {

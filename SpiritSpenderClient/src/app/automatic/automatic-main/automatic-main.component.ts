@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { AxisSignalRService } from 'src/app/shared/services/signal-r/axis-signal-r.service';
 import { PositionDto } from 'src/app/shared/types/position-dto';
@@ -9,6 +9,7 @@ import { AutomaticPositionsComponent } from './automatic-positions/automatic-pos
     selector: 'app-automatic-main',
     templateUrl: './automatic-main.component.html',
     styleUrls: ['./automatic-main.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AutomaticMainComponent implements OnInit, OnDestroy {

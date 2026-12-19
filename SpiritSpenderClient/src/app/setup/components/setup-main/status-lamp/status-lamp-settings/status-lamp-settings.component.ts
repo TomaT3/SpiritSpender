@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { StatusLampSetting, StatusLampTexts } from 'src/app/setup/types/status-lamp-setting';
 import { StatusLampApiService } from 'src/app/setup/services/status-lamp-api.service';
 import { CopyHelper } from 'src/app/shared/Helpers/CopyHelper';
@@ -7,6 +7,7 @@ import { CopyHelper } from 'src/app/shared/Helpers/CopyHelper';
     selector: 'app-status-lamp-settings',
     templateUrl: './status-lamp-settings.component.html',
     styleUrls: ['./status-lamp-settings.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class StatusLampSettingsComponent implements OnInit {

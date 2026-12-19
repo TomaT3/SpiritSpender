@@ -9,7 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from "@angular/material/icon";
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { AutomaticActionsComponent } from './automatic-main/automatic-actions/automatic-actions.component';
 import { SharedModule } from '../shared/shared.module';
 
@@ -19,5 +19,5 @@ import { SharedModule } from '../shared/shared.module';
         MatIconModule,
         MatFormFieldModule,
         MatInputModule,
-        SharedModule], providers: [provideHttpClient(withInterceptorsFromDi())] })
+        SharedModule], providers: [provideHttpClient(withXhr(), withInterceptorsFromDi())] })
 export class AutomaticModule { }
