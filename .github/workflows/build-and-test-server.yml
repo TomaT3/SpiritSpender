@@ -10,6 +10,7 @@ on:
     paths:
       - 'SpiritSpenderServer/**'
       - '.github/workflows/build-and-test-server.yml'
+  workflow_call:
 
 permissions:
   contents: read
@@ -38,6 +39,7 @@ jobs:
         with:
           context: ./SpiritSpenderServer/src
           file: ./SpiritSpenderServer/src/pi.dockerfile
+          platforms: linux/arm64
           push: false
           build-args: |
             versionString=0.0.0

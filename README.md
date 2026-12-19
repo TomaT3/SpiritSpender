@@ -70,6 +70,16 @@ npm test
 ```
 The client is then available at http://localhost:4200.
 
+## Docker images
+Pushing a version tag (e.g. by publishing a release) runs the tests and then publishes the images for the Raspberry Pi (arm64):
+- `ghcr.io/tomat3/spiritspender-server:<version>`
+- `ghcr.io/tomat3/spiritspender-client:<version>`
+
+`<version>` is the tag without the leading `v`. `latest` points to the newest release, pre-releases don't change it.
+The commands to start the containers are in [build/buildandrundocker](build/buildandrundocker).
+
+Versions up to v0.5.0-fluidnc.13 are only on Docker Hub, as `tomat3/spiritspender:server-v<version>` and `tomat3/spiritspender:client-v<version>`.
+
 ## Moving from MongoDB to SQLite
 Versions up to v0.5.0-fluidnc.13 store the settings in MongoDB. Before the update, save them from the running old server:
 ```
