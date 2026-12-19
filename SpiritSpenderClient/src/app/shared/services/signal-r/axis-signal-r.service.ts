@@ -10,11 +10,9 @@ const API_URL = environment.signalRBaseUrl
 })
 export class AxisSignalRService {
   positionChanged = new EventEmitter<PositionDto>();  
-  connectionEstablished = new EventEmitter<Boolean>();  
-  
-  private connectionIsEstablished = false;  
+
+  private connectionEstablished = new EventEmitter<Boolean>();  
   private _hubConnection: HubConnection;  
-  connection: signalR.HubConnection;
 
 
   constructor() {
@@ -38,13 +36,12 @@ export class AxisSignalRService {
     this._hubConnection
       .start()
       .then(() => {
-        this.connectionIsEstablished = true;
         console.log('Hub connection started');
         this.connectionEstablished.emit(true);
       })
       .catch(err => {
+        console.log(err);
         console.log('Error while establishing hub connection, retrying...');
-        this.connectionIsEstablished = false;
         this.tryReconnect();
       });
   }
@@ -55,6 +52,7 @@ export class AxisSignalRService {
 
   private registerOnServerEvents(): void {
     this._hubConnection.on('PositionChanged', (data: PositionDto) => {
+      console.log(`X: ${data?.X?.Value}  Y: ${data?.Y?.Value}`)
       this.positionChanged.emit(data);
     });
   }
