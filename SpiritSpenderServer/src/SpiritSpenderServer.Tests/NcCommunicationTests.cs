@@ -1,5 +1,7 @@
 namespace SpiritSpenderServer.Tests;
 
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Globalization;
 using SpiritSpenderServer.HardwareControl;
 using SpiritSpenderServer.HardwareControl.EmergencyStop;
@@ -11,16 +13,23 @@ using UnitsNet;
 public class NcCommunicationTests
 {
     private const string SoftReset = "\x18";
-    private readonly FakeSerial _serial = new();
-    private readonly FakeEmergencyStop _emergencyStop = new();
-    private readonly NcCommunication _nc;
+    private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(20);
+    private FakeSerial _serial = null!;
+    private FakeEmergencyStop _emergencyStop = null!;
+    private NcCommunication _nc = null!;
     private Status _status;
 
-    public NcCommunicationTests()
+    // Longer than the tests wait, so that on a slow machine a movement isn't stopped by its timeout
+    // before the test has triggered the alarm or the emergency stop
+    public NcCommunicationTests() => Connect(driveTimeout: TestTimeout * 2);
+
+    private void Connect(TimeSpan driveTimeout)
     {
+        _serial = new FakeSerial();
+        _emergencyStop = new FakeEmergencyStop();
         _nc = new NcCommunication(_serial, new XAxisConfiguration(), new YAxisConfiguration(), _emergencyStop)
         {
-            DriveTimeout = TimeSpan.FromMilliseconds(500)
+            DriveTimeout = driveTimeout
         };
         _nc.InitAsync().GetAwaiter().GetResult();
         _nc.GetStatusObservable().Subscribe(status => _status = status);
@@ -71,6 +80,7 @@ public class NcCommunicationTests
     [InlineData("10.000,10.040", false)]
     public async Task Accepts_a_deviation_of_one_motor_step(string reported, bool isReached)
     {
+        Connect(driveTimeout: TimeSpan.FromMilliseconds(500));
         Home();
         _serial.Receive($"<Idle|MPos:{reported},0.000|FS:0,0>\r");
 
@@ -80,6 +90,7 @@ public class NcCommunicationTests
     [Fact]
     public async Task Timeout_stops_the_axes_and_requires_homing()
     {
+        Connect(driveTimeout: TimeSpan.FromMilliseconds(500));
         Home();
 
         Assert.False(await DriveToAsync(Target(10, 10)));
@@ -208,12 +219,14 @@ public class NcCommunicationTests
 
     // DriveTo blocks, so a regression must not hang the test run
     private Task<bool> DriveToAsync(AxisPosition[] target)
-        => Task.Run(() => _nc.DriveTo(target)).WaitAsync(TimeSpan.FromSeconds(5));
+        => Task.Run(() => _nc.DriveTo(target)).WaitAsync(TestTimeout);
 
     private async Task WaitUntilWrittenAsync(string command)
     {
+        var waiting = Stopwatch.StartNew();
         while (!_serial.Written.Last().StartsWith(command))
         {
+            Assert.True(waiting.Elapsed < TestTimeout, $"{command} is not the last command sent: {string.Join(", ", _serial.Written)}");
             await Task.Delay(5);
         }
     }
@@ -225,11 +238,11 @@ public class NcCommunicationTests
     {
         public event Action<string>? MessageReceived;
 
-        public List<string> Written { get; } = new();
+        public ConcurrentQueue<string> Written { get; } = new();
 
         public Task StartAsync() => Task.CompletedTask;
 
-        public void Write(string text) => Written.Add(text);
+        public void Write(string text) => Written.Enqueue(text);
 
         public void Receive(string message) => MessageReceived?.Invoke(message);
     }
