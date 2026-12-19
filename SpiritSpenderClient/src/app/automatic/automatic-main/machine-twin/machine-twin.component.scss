@@ -1,10 +1,23 @@
 :host {
   position: relative;
   display: block;
-  aspect-ratio: 376 / 374;
+  overflow: hidden;
+  aspect-ratio: 1.02;
+  cursor: grab;
+  // Dragging sideways turns the machine, up and down still scrolls the page
+  touch-action: pan-y;
+  user-select: none;
+
+  &:active { cursor: grabbing; }
+
+  &.flat {
+    aspect-ratio: 330 / 220;
+    background: var(--birch);
+    cursor: auto;
+  }
 }
 
-.layer {
+canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -13,87 +26,6 @@
 
 app-shot-glass {
   position: absolute;
-}
-
-.machine {
-  pointer-events: none;
-
-  // Without a reference the drawn place is only a guess
-  &.unknown {
-    opacity: .35;
-    filter: grayscale(1);
-  }
-}
-
-// The server reports the position every 100 ms
-.axis {
-  transition: transform 110ms linear;
-}
-
-.plate {
-  transition: transform linear;
-}
-
-.ply { fill: var(--birch); }
-.ply-edge { fill: #efd7a9; }
-.ply-layers { stroke: #a87a42; stroke-width: 3; }
-.grain { fill: none; stroke: #b98a4c; stroke-opacity: .28; stroke-width: 1; }
-.rod-holder { fill: #aeb8ba; stroke: #66737a; }
-.shadow { fill: #3b2710; opacity: .16; }
-
-.tower-foot { fill: #f3f4f1; stroke: #a5aca9; }
-
-.light {
-  stroke-width: .5;
-
-  &.red { fill: #7c2a2d; stroke: #5c1c1f; }
-  &.green { fill: #24523a; stroke: #173a28; }
-
-  &.on, &.blinking {
-    &.red { fill: var(--signal-red); }
-    &.green { fill: var(--signal-green); }
-  }
-
-  &.blinking { animation: blink 1s step-end infinite; }
-}
-
-@keyframes blink {
-  50% { fill-opacity: .25; }
-}
-
-.side-plate { fill: #d6e6e6; fill-opacity: .55; stroke: #8ea3a5; }
-.bearing { fill: #f3f4f1; stroke: #8d979b; }
-.profile { fill: #bfc8ca; stroke: #7c888c; }
-.profile-groove { stroke: #8d979b; }
-.screw { stroke: #7c888c; stroke-width: 4; }
-.screw-thread { stroke: #cfd6d7; stroke-width: 4; stroke-dasharray: 1.5 2; }
-.motor { fill: #262c2e; }
-.printed { fill: #fafaf7; stroke: #a5aca9; }
-.threaded-rod { stroke: #87939a; stroke-width: 2; }
-
-.glass-back { fill: var(--bottle-green); fill-opacity: .55; }
-.spirit { fill: #0d3626; fill-opacity: .5; }
-.glass-front { fill: none; stroke: var(--bottle-green); stroke-width: 1.5; }
-.label { fill: #f7f3e6; }
-.label-text {
-  fill: var(--bottle-green);
-  font: 11px var(--stencil);
-  text-anchor: middle;
-}
-
-.chamber { fill: #ffffff; fill-opacity: .8; stroke: #66737a; }
-.stream { fill: var(--spirit); }
-
-.measure {
-  fill: var(--spirit);
-  transform-box: fill-box;
-  transform-origin: bottom;
-  transition: transform 1.5s linear;
-
-  &.empty { transform: scaleY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .axis, .plate, .measure { transition: none; }
-  .light.blinking { animation: none; }
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
 }

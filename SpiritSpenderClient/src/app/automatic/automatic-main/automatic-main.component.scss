@@ -3,15 +3,14 @@
 :host {
   display: grid;
   gap: 16px;
-  max-width: 1120px;
+  max-width: 1360px;
   margin: 0 auto;
   padding: 8px 12px 24px;
 }
 
 app-machine-twin {
-  width: 100%;
-  max-width: 560px;
-  justify-self: center;
+  // Over the whole width of the screen
+  margin: 0 -12px;
 }
 
 .controls {
@@ -65,6 +64,8 @@ app-machine-twin {
 
   app-machine-twin {
     // Fits into the window below the header
-    max-width: min(100%, calc(100vh - 112px));
+    margin: 0;
+    aspect-ratio: auto;
+    height: min(calc(100vh - 100px), 760px);
   }
 }
