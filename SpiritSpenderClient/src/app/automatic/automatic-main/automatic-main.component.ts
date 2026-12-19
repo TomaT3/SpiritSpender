@@ -1,6 +1,7 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { AxisSignalRService } from 'src/app/shared/services/signal-r/axis-signal-r.service';
-import { EmptyPositionDto, PositionDto } from 'src/app/shared/types/position-dto';
+import { PositionDto } from 'src/app/shared/types/position-dto';
 import { AutomaticApiService } from '../services/automatic-api.service';
 import { AutomaticPositionsComponent } from './automatic-positions/automatic-positions.component';
 
@@ -9,23 +10,23 @@ import { AutomaticPositionsComponent } from './automatic-positions/automatic-pos
   templateUrl: './automatic-main.component.html',
   styleUrls: ['./automatic-main.component.scss']
 })
-export class AutomaticMainComponent implements OnInit {
+export class AutomaticMainComponent implements OnInit, OnDestroy {
 
   @ViewChild(AutomaticPositionsComponent)
   private automaticPositions: AutomaticPositionsComponent;
 
-  constructor(private automaticApiService: AutomaticApiService, private axisSignalRservice: AxisSignalRService) { 
-    //this.currentPosition = new EmptyPositionDto();
-  }
+  constructor(private automaticApiService: AutomaticApiService, private axisSignalRservice: AxisSignalRService) { }
+
+  private positionSubscription?: Subscription;
 
   public currentPosition?: PositionDto;
 
   ngOnInit(): void {
-    this.axisSignalRservice.positionChanged.subscribe((position: PositionDto) => this.positionChangedHandler(position));
+    this.positionSubscription = this.axisSignalRservice.positionChanged.subscribe((position: PositionDto) => this.positionChangedHandler(position));
   }
 
-  ngOnDestroy() {
-    //this.axisSignalRservice?.positionChanged.unsubscribe();
+  ngOnDestroy(): void {
+    this.positionSubscription?.unsubscribe();
   }
 
   private positionChangedHandler(position: PositionDto){
