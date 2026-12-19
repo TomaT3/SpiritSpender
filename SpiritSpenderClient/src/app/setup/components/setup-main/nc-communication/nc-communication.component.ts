@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { NcCommunicationApiService } from 'src/app/shared/services/nc-communication-api.service';
 import { NcCommunicationSignalRService } from 'src/app/shared/services/signal-r/nc-communication-signal-r.service';
 
@@ -7,19 +8,20 @@ import { NcCommunicationSignalRService } from 'src/app/shared/services/signal-r/
   templateUrl: './nc-communication.component.html',
   styleUrls: ['./nc-communication.component.scss']
 })
-export class NcCommunicationComponent implements OnInit {
+export class NcCommunicationComponent implements OnInit, OnDestroy {
 
   ncCommand: string = '';
   ncMessages: string ='';
+  private messageSubscription?: Subscription;
   
   constructor(private ncCommunicationApiService: NcCommunicationApiService, private ncCommunicationSignalRService: NcCommunicationSignalRService) { }
 
   async ngOnInit(): Promise<void> {
-    this.ncCommunicationSignalRService.messageReceived.subscribe((mesage: string) => this.messageReceivedHandler(mesage));
+    this.messageSubscription = this.ncCommunicationSignalRService.messageReceived.subscribe((mesage: string) => this.messageReceivedHandler(mesage));
   }
 
-  ngOnDestroy() {
-    //this.ncCommunicationSignalRService?.messageReceived.unsubscribe();
+  ngOnDestroy(): void {
+    this.messageSubscription?.unsubscribe();
   }
 
   public sendNcCommand(): void {

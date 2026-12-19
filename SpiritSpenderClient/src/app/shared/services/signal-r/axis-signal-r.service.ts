@@ -1,4 +1,5 @@
 import { EventEmitter, Injectable } from '@angular/core';
+import { ReplaySubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import { PositionDto } from '../../types/position-dto';
@@ -9,7 +10,8 @@ const API_URL = environment.signalRBaseUrl
   providedIn: 'root'
 })
 export class AxisSignalRService {
-  positionChanged = new EventEmitter<PositionDto>();  
+  // The connection outlives the page, so the page gets the last position when it is opened again
+  positionChanged = new ReplaySubject<PositionDto>(1);
 
   private connectionEstablished = new EventEmitter<Boolean>();  
   private _hubConnection: HubConnection;  
@@ -52,8 +54,7 @@ export class AxisSignalRService {
 
   private registerOnServerEvents(): void {
     this._hubConnection.on('PositionChanged', (data: PositionDto) => {
-      console.log(`X: ${data?.X?.Value}  Y: ${data?.Y?.Value}`)
-      this.positionChanged.emit(data);
+      this.positionChanged.next(data);
     });
   }
 }
