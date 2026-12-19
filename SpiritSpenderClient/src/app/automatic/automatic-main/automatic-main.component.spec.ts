@@ -38,7 +38,7 @@ describe('AutomaticMainComponent', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(AutomaticMainComponent);
     await settle(fixture);
-    http.expectOne(`${API}/ShotGlassPositions`).flush(positionSettings([Quantity.empty, Quantity.empty, Quantity.doubleShot]));
+    sendFromServer('SettingsChanged', positionSettings([Quantity.empty, Quantity.empty, Quantity.doubleShot]));
     await settle(fixture);
   });
 
@@ -110,6 +110,19 @@ describe('AutomaticMainComponent', () => {
     expect(await isOffered()).toBe(false);
   });
 
+  it('follows the glasses selected on another device', async () => {
+    sendFromServer('StateChanged', machineState());
+    sendFromServer('SettingsChanged', positionSettings([Quantity.empty, Quantity.empty]));
+    await settle(fixture);
+    expect(findButton(fixture, 'Release the spirit').disabled).toBe(true);
+
+    // Same message as in SignalRTests.cs of the server
+    sendFromServer('SettingsChanged', JSON.parse('[{"number":1,"position":{"x":{"Unit":"LengthUnit.Millimeter","Value":12.0},"y":{"Unit":"LengthUnit.Millimeter","Value":2.0}},"quantity":2}]'));
+    await settle(fixture);
+    expect(labels()).toEqual(['Position 1: double shot']);
+    expect(findButton(fixture, 'Release the spirit').disabled).toBe(false);
+  });
+
   it('shows the position sent by the server and marks the glass below the bottle, also when the page is opened again', async () => {
     const element = () => fixture.nativeElement as HTMLElement;
     const coordinates = () => Array.from(element().querySelectorAll('dd')).map(value => value.textContent);
@@ -129,8 +142,6 @@ describe('AutomaticMainComponent', () => {
 
     fixture.destroy();
     fixture = TestBed.createComponent(AutomaticMainComponent);
-    await settle(fixture);
-    http.expectOne(`${API}/ShotGlassPositions`).flush([]);
     await settle(fixture);
     expect(coordinates()).toEqual(['82.7 mm', '2.0 mm']);
   });

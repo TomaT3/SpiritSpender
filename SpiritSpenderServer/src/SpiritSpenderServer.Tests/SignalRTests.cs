@@ -1,5 +1,7 @@
 namespace SpiritSpenderServer.Tests;
 
+using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
 using Microsoft.AspNetCore.Http.Connections;
@@ -107,6 +109,33 @@ public sealed class SignalRTests : IAsyncLifetime
 
         await _app.SetEmergencyStopAsync(false);
         await ReadUntilAsync(states, """{"automatic":"NotReady","axes":"Error","dispenser":"NotReady","isEmergencyStopPressed":false,"areAxesReferenced":false,"dispenserPosition":"Undefined","dispenserTarget":"Undefined","dispenserDrivingTimeInMs":0}""");
+    }
+
+    [Fact]
+    public async Task Sends_changed_glasses_to_all_devices()
+    {
+        var settings = await ConnectAsync("shot-glass-positions", "SettingsChanged");
+        Assert.Equal(FirstGlass(12, 0), await ReadFirstGlassAsync(settings));
+        using var otherDevice = _app.CreateClient();
+
+        (await otherDevice.PutAsJsonAsync("api/ShotGlassPositions/1/quantity", 2)).EnsureSuccessStatusCode();
+        Assert.Equal(FirstGlass(12, 2), await ReadFirstGlassAsync(settings));
+
+        using var position = new StringContent("""{"x":{"Unit":"LengthUnit.Millimeter","Value":13.0},"y":{"Unit":"LengthUnit.Millimeter","Value":2.0}}""", Encoding.UTF8, "application/json");
+        (await otherDevice.PutAsync("api/ShotGlassPositions/1/position", position)).EnsureSuccessStatusCode();
+        Assert.Equal(FirstGlass(13, 2), await ReadFirstGlassAsync(settings));
+
+        (await otherDevice.PutAsync("api/ShotGlassPositions/clear", null)).EnsureSuccessStatusCode();
+        Assert.Equal(FirstGlass(13, 0), await ReadFirstGlassAsync(settings));
+    }
+
+    private static string FirstGlass(int x, int quantity)
+        => $$$"""{"number":1,"position":{"x":{"Unit":"LengthUnit.Millimeter","Value":{{{x}}}.0},"y":{"Unit":"LengthUnit.Millimeter","Value":2.0}},"quantity":{{{quantity}}}}""";
+
+    private static async Task<string> ReadFirstGlassAsync(ChannelReader<string> settings)
+    {
+        using var message = JsonDocument.Parse(await ReadAsync(settings));
+        return message.RootElement[0].GetRawText();
     }
 
     private static async Task ReadUntilAsync(ChannelReader<string> messages, string expected)

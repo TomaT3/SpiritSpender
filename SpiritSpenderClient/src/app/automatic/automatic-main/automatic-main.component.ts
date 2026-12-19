@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { AxisSignalRService } from '../../shared/services/signal-r/axis-signal-r.service';
 import { MachineSignalRService } from '../../shared/services/signal-r/machine-signal-r.service';
+import { ShotGlassPositionsSignalRService } from '../../shared/services/signal-r/shot-glass-positions-signal-r.service';
 import { ShotGlassPositionsApiService } from '../../shared/services/shot-glass-positions-api.service';
-import { PositionSettting, Quantity } from '../../shared/types/position-settings';
+import { Quantity } from '../../shared/types/position-settings';
 import { AutomaticApiService } from '../services/automatic-api.service';
 import { AutomaticActionsComponent } from './automatic-actions/automatic-actions.component';
 import { countShots, describeMachine, isPositionKnown, needsReference } from './describe-machine';
@@ -20,10 +21,10 @@ import { MachineTwinComponent } from './machine-twin/machine-twin.component';
 export class AutomaticMainComponent {
   private readonly automaticApiService = inject(AutomaticApiService);
   private readonly positionsApiService = inject(ShotGlassPositionsApiService);
-  private readonly machine = inject(MachineSignalRService);
 
-  protected readonly settings = signal<PositionSettting[]>([]);
-  protected readonly state = this.machine.state;
+  // Shows a tap at once, the next message of the server replaces it
+  protected readonly settings = linkedSignal(inject(ShotGlassPositionsSignalRService).settings);
+  protected readonly state = inject(MachineSignalRService).state;
   protected readonly position = inject(AxisSignalRService).position;
 
   protected readonly glassBelowBottle = computed(() => {
@@ -43,15 +44,6 @@ export class AutomaticMainComponent {
 
   protected readonly isReferenceNeeded = computed(() => needsReference(this.state()));
 
-  constructor() {
-    // Also loads the glasses when the server was not reachable at first
-    effect(() => {
-      if (this.machine.isConnected()) {
-        void this.loadSettings();
-      }
-    });
-  }
-
   protected setQuantity(positionNumber: number, quantity: Quantity): void {
     this.settings.update(settings =>
       settings.map(setting => setting.number === positionNumber ? { ...setting, quantity } : setting));
@@ -63,13 +55,5 @@ export class AutomaticMainComponent {
 
   protected async clearGlasses(): Promise<void> {
     this.settings.set(await this.positionsApiService.clearPositions());
-  }
-
-  private async loadSettings(): Promise<void> {
-    try {
-      this.settings.set(await this.positionsApiService.getPositionSettings());
-    } catch (error) {
-      console.error(error);
-    }
   }
 }

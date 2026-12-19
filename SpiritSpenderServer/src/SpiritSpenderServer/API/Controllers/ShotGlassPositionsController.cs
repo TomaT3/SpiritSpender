@@ -1,6 +1,7 @@
 ﻿namespace SpiritSpenderServer.API.Controllers;
 
 using Microsoft.AspNetCore.Mvc;
+using SpiritSpenderServer.API.SignalR.Hubs;
 using SpiritSpenderServer.Automatic;
 using SpiritSpenderServer.Persistence.Positions;
 
@@ -10,10 +11,11 @@ public class ShotGlassPositionsController : ControllerBase
 {
     private readonly IShotGlassPositionSettingRepository _shotGlassPositionSettingRepository;
     private readonly IAutomaticMode _automaticMode;
+    private readonly ShotGlassPositionsHubInformer _informer;
 
-    public ShotGlassPositionsController(IShotGlassPositionSettingRepository shotGlassPositionSettingRepository, IAutomaticMode automaticMode)
-        => (_shotGlassPositionSettingRepository, _automaticMode) =
-        (shotGlassPositionSettingRepository, automaticMode);
+    public ShotGlassPositionsController(IShotGlassPositionSettingRepository shotGlassPositionSettingRepository, IAutomaticMode automaticMode, ShotGlassPositionsHubInformer informer)
+        => (_shotGlassPositionSettingRepository, _automaticMode, _informer) =
+        (shotGlassPositionSettingRepository, automaticMode, informer);
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ShotGlassPositionSetting>>> Get()
@@ -37,6 +39,7 @@ public class ShotGlassPositionsController : ControllerBase
         if (result == false)
             return new NotFoundResult();
 
+        await _informer.SendSettingsToAllAsync();
         return new ObjectResult(await _shotGlassPositionSettingRepository.GetAllSettingsAsync());
     }
 
@@ -77,6 +80,7 @@ public class ShotGlassPositionsController : ControllerBase
         if (result == false)
             return new NotFoundResult();
 
+        await _informer.SendSettingsToAllAsync();
         return new ObjectResult(position);
     }
 
@@ -87,6 +91,7 @@ public class ShotGlassPositionsController : ControllerBase
         if (result == false)
             return new NotFoundResult();
 
+        await _informer.SendSettingsToAllAsync();
         return new ObjectResult(quantity);
     }
 
