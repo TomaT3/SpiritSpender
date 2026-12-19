@@ -37,6 +37,7 @@ jobs:
       with:
         context: ./SpiritSpenderClient
         file: ./SpiritSpenderClient/pi.client.Dockerfile
+        platforms: linux/arm64
         push: true
         tags: tomat3/spiritspender:client-${{ steps.get_version.outputs.version }}
 

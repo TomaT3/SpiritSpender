@@ -1,11 +1,12 @@
 <h1 mat-dialog-title>Release Notes</h1>
-<a mat-raised-button href="{{dialogData.releaseNotesUrl}}" target="_blank">Show release notes</a>
-<hr class="solid">
-<div mat-dialog-content>
-    <h1 mat-dialog-title><u>SpiritSpender Dev-Team</u></h1>
-    <h2>How it started:</h2>
-    <img src="assets/images/SpiritSpenderDevTeam.jpg" layout-fill/>
-    <p></p>
-    <h2>How it's going:</h2>
-    <img src="assets/images/SleepingGuys.jpg" layout-fill/>
-</div>
+<mat-dialog-content>
+  @if (dialogData.releaseNotesUrl; as url) {
+    <a mat-raised-button [href]="url" target="_blank" rel="noopener">Show release notes</a>
+  }
+  <hr>
+  <h2><u>SpiritSpender Dev-Team</u></h2>
+  <h3>How it started:</h3>
+  <img ngSrc="assets/images/SpiritSpenderDevTeam.jpg" width="873" height="600" alt="The dev team at the start">
+  <h3>How it's going:</h3>
+  <img ngSrc="assets/images/SleepingGuys.jpg" width="1053" height="565" alt="The dev team asleep">
+</mat-dialog-content>

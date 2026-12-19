@@ -1,6 +1,6 @@
-import { LengthUnit } from "./units-type";
+import { UnitsType } from './units-type';
 
 export interface PositionDto {
-    x: LengthUnit;
-    y: LengthUnit;
+  x: UnitsType;
+  y: UnitsType;
 }

@@ -1,16 +1,18 @@
 <mat-toolbar color="primary">
-  <nav mat-tab-nav-bar [tabPanel]="tabPanel" [backgroundColor]="'primary'">
-    @for (link of navLinks; track link) {
+  <nav mat-tab-nav-bar backgroundColor="primary" [tabPanel]="tabPanel">
+    @for (link of navLinks; track link.path) {
       <a mat-tab-link
-        [routerLink]="link.path"
-        routerLinkActive #rla="routerLinkActive"
-        [active]="rla.isActive">
+         [routerLink]="link.path"
+         routerLinkActive #rla="routerLinkActive"
+         [active]="rla.isActive">
         {{link.label}}
       </a>
     }
   </nav>
   <span class="spacer"></span>
-  <button mat-flat-button (click)="openReleaseNotesDialog()">{{versionString}}</button>
+  <button mat-flat-button class="version" aria-label="Release notes" (click)="openReleaseNotesDialog()">
+    @if (versionInformation(); as information) { v{{information.version}} }
+  </button>
 </mat-toolbar>
 
 <mat-tab-nav-panel #tabPanel>

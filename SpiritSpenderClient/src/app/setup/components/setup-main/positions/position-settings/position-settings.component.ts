@@ -1,38 +1,25 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { ShotGlassPositionsApiService } from 'src/app/shared/services/shot-glass-positions-api.service';
-import { PositionSettting } from 'src/app/shared/types/position-settings';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ShotGlassPositionsApiService } from '../../../../../shared/services/shot-glass-positions-api.service';
+import { PositionSettting } from '../../../../../shared/types/position-settings';
+import { PositionSettingComponent } from './position-setting/position-setting.component';
 
 @Component({
-    selector: 'app-position-settings',
-    templateUrl: './position-settings.component.html',
-    styleUrls: ['./position-settings.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-position-settings',
+  imports: [PositionSettingComponent],
+  templateUrl: './position-settings.component.html',
+  styleUrl: './position-settings.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PositionSettingsComponent implements OnInit {
+  private readonly positionsApiService = inject(ShotGlassPositionsApiService);
 
-  numberOfPositions: number;
-  positionSettings: PositionSettting[];
-  constructor(private positionsApiService: ShotGlassPositionsApiService) { }
-  
+  protected readonly positionSettings = signal<PositionSettting[]>([]);
+
   async ngOnInit(): Promise<void> {
-    try{
-      await this.getPositionSettings();
+    try {
+      this.positionSettings.set(await this.positionsApiService.getPositionSettings());
     } catch (error) {
       console.error(error);
     }
-  }
-
-  // public async updateValues(): Promise<void> {
-  //   await this.drivesApiService.updateDriveSettings(this.driveName, this.newSettingValue);
-  //   await this.getServerValues();
-  // }
-
-  private async getNumberOfPositions(): Promise<void> {
-    this.numberOfPositions = await this.positionsApiService.getNumberOfPositions();
-  }
-
-  private async getPositionSettings(): Promise<void> {
-    this.positionSettings = await this.positionsApiService.getPositionSettings();
   }
 }

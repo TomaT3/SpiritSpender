@@ -1,9 +1,5 @@
-.container{
-    display: flex;
-    flex-wrap: wrap;
+:host {
+  // At most four in a row, like the glasses on the machine
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(280px, 25%), 1fr));
 }
-
-.break {
-    flex-basis: 100%;
-    height: 0;
-  }

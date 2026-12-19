@@ -1,12 +1,5 @@
-@if (this.positionSettings) {
-  <div class="container">
-    @for (positionSetting of this.positionSettings; track positionSetting) {
-      <app-position-setting class="item" [positionNumber]="positionSetting.number" [position]="positionSetting.position"></app-position-setting>
-      @if (positionSetting.number%4 === 0) {
-        <div  class="break"></div>
-      }
-    }
-  </div>
-} @else {
+@for (setting of positionSettings(); track setting.number) {
+  <app-position-setting [positionNumber]="setting.number" [initialPosition]="setting.position"></app-position-setting>
+} @empty {
   loading server data...
 }

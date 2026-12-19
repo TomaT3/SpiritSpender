@@ -1,50 +1,46 @@
-import { Injectable } from '@angular/core';
-import { environment } from 'src/environments/environment';
 import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { SpiritDispenserSetting } from '../types/spirit-dispenser-setting';
 
-const API_URL = environment.webApiBaseUrl + 'spiritdispenser'
+const API_URL = environment.webApiBaseUrl + 'spiritdispenser';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SpiritDispenserApiService {
-
-  constructor(private http: HttpClient) { }
+  private readonly http = inject(HttpClient);
 
   public async getSetting(): Promise<SpiritDispenserSetting> {
-    const url = `${API_URL}/setting`;
-    const setting = await this.http.get<SpiritDispenserSetting>(url).toPromise();
-    return setting;
+    return await firstValueFrom(this.http.get<SpiritDispenserSetting>(`${API_URL}/setting`));
   }
 
-  public async updateSettings(setting: SpiritDispenserSetting): Promise<void>{
-    const url = `${API_URL}/setting`;
-    const result = await this.http.put(url, setting).toPromise();
+  public async updateSettings(setting: SpiritDispenserSetting): Promise<void> {
+    await firstValueFrom(this.http.put(`${API_URL}/setting`, setting));
   }
 
-  public async referenceDrive(): Promise<void>{
-    const url = `${API_URL}/reference-drive`;
-    const result = await this.http.post(url, null).toPromise();
+  public async referenceDrive(): Promise<void> {
+    await this.post('reference-drive');
   }
 
-  public async fillGlas(): Promise<void>{
-    const url = `${API_URL}/fill-glas`;
-    const result = await this.http.post(url, null).toPromise();
+  public async fillGlas(): Promise<void> {
+    await this.post('fill-glas');
   }
 
-  public async goToBottleChangePosition(): Promise<void>{
-    const url = `${API_URL}/goto-bottle-change`;
-    const result = await this.http.post(url, null).toPromise();
+  public async goToBottleChangePosition(): Promise<void> {
+    await this.post('goto-bottle-change');
   }
 
-  public async goToHomeposition(): Promise<void>{
-    const url = `${API_URL}/goto-home-position`;
-    const result = await this.http.post(url, null).toPromise();
+  public async goToHomeposition(): Promise<void> {
+    await this.post('goto-home-position');
   }
 
-  public async goToReleasePosition(): Promise<void>{
-    const url = `${API_URL}/goto-release-position`;
-    const result = await this.http.post(url, null).toPromise();
+  public async goToReleasePosition(): Promise<void> {
+    await this.post('goto-release-position');
+  }
+
+  private async post(action: string): Promise<void> {
+    await firstValueFrom(this.http.post(`${API_URL}/${action}`, null));
   }
 }

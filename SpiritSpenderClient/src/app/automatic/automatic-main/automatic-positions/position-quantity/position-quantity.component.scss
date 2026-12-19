@@ -1,17 +1,21 @@
-.mat-mdc-icon-button.large {
+button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 50px;
+  padding: 0;
+  border: 1px solid black;
+  background: none;
+  cursor: pointer;
 
-    width: 48px;
-    height: 48px;
-    line-height: 48px;
-
-    .mat-icon {
-      font-size: 40px;
-      width: 40px;
-      height: 40px;
-      line-height: 40px;
-    }
+  &:focus-visible {
+    outline: 3px solid #3f51b5;
+  }
 }
 
-:host {
-  cursor: pointer;
+mat-icon {
+  width: 40px;
+  height: 40px;
 }

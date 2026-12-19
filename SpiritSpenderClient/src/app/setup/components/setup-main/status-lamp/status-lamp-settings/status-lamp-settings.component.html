@@ -1,15 +1,13 @@
-@if (this.serverSettingValue; as StatusLampSetting) {
-  <div class="grid-container">
-    <div class="caption"><h1>Server value</h1></div>
-    <div class="caption"><h1>New value</h1></div>
-    <app-units class="grid-item" [title]="blinkTimeOff" [unitsParameter]="this.serverSettingValue.blinkTimeOff" [editable]="false"></app-units>
-    <app-units class="grid-item" [title]="blinkTimeOff" [(unitsParameter)]="this.newSettingValue.blinkTimeOff" [editable]="true"></app-units>
-    <app-units class="grid-item" [title]="blinkTimeOn" [unitsParameter]="this.serverSettingValue.blinkTimeOn" [editable]="false"></app-units>
-    <app-units class="grid-item" [title]="blinkTimeOn" [(unitsParameter)]="this.newSettingValue.blinkTimeOn" [editable]="true"></app-units>
-    <div class="second-column caption">
-      <button mat-raised-button color="primary" (click)="this.updateSettingValues()">Save values to sever</button>
-    </div>
-  </div>
+@if (serverSetting(); as setting) {
+  <h1>Server value</h1>
+  <h1>New value</h1>
+
+  @for (value of values; track value.key) {
+    <app-units [title]="value.title" [unitsParameter]="setting[value.key]" [editable]="false"></app-units>
+    <app-units [title]="value.title" [unitsParameter]="newSetting()?.[value.key]" (unitsParameterChange)="changeValue(value.key, $event)" [editable]="true"></app-units>
+  }
+
+  <button mat-raised-button class="save" color="primary" (click)="saveSetting()">Save values to server</button>
 } @else {
   Loading server data...
 }

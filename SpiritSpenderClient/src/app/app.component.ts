@@ -1,83 +1,54 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
-import { MatIconRegistry } from '@angular/material/icon';
-import { DomSanitizer } from "@angular/platform-browser";
-import { VersionInformation } from './shared/types/versioin-information';
-import { VersionInformationApiService } from './shared/services/version-information-api.service';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatIconRegistry } from '@angular/material/icon';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { DomSanitizer } from '@angular/platform-browser';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ReleaseNotesDialogData } from './dialogs/release-notes-dialog/release-notes-dialog-data';
 import { ReleaseNotesDialogComponent } from './dialogs/release-notes-dialog/release-notes-dialog.component';
+import { VersionInformationApiService } from './shared/services/version-information-api.service';
+import { VersionInformation } from './shared/types/versioin-information';
+
+const ICONS = ['oneShotIcon', 'emptyPositionIcon', 'referenceAllAxisIcon', 'bottleChangePositionIcon'];
 
 @Component({
-    selector: 'app-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-root',
+  imports: [MatButtonModule, MatTabsModule, MatToolbarModule, RouterLink, RouterLinkActive, RouterOutlet],
+  templateUrl: './app.component.html',
+  styleUrl: './app.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AppComponent {
-  title = 'SpiritSpenderClient';
-  navLinks: any[];
-  activeLinkIndex = -1; 
-  versionString: string;
-  releaseNotesUrl: string;
+export class AppComponent implements OnInit {
+  private readonly versionApiService = inject(VersionInformationApiService);
+  private readonly dialog = inject(MatDialog);
 
-  constructor(
-    private versionApiService: VersionInformationApiService,
-    private router: Router,
-    private matIconRegistry: MatIconRegistry,
-    public dialog: MatDialog,
-    private domSanitizer: DomSanitizer){
-      this.registerIcons();
-      this.navLinks = [
-        {
-            label: 'Automatic',
-            path: './automatic',
-            index: 0
-        }, {
-            label: 'Setup',
-            path: './setup',
-            index: 1
-        },
-    ];
+  protected readonly navLinks = [
+    { label: 'Automatic', path: '/automatic' },
+    { label: 'Setup', path: '/setup' }
+  ];
+  protected readonly versionInformation = signal<VersionInformation | undefined>(undefined);
+
+  constructor() {
+    const iconRegistry = inject(MatIconRegistry);
+    const sanitizer = inject(DomSanitizer);
+    for (const icon of ICONS) {
+      iconRegistry.addSvgIcon(icon, sanitizer.bypassSecurityTrustResourceUrl(`assets/icons/${icon}.svg`));
+    }
   }
 
-  ngOnInit(): void {
-    this.router.events.subscribe((res) => {
-        this.activeLinkIndex = this.navLinks.indexOf(this.navLinks.find(tab => tab.path === '.' + this.router.url));
+  async ngOnInit(): Promise<void> {
+    try {
+      this.versionInformation.set(await this.versionApiService.getVersionInformation());
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  protected openReleaseNotesDialog(): void {
+    this.dialog.open<ReleaseNotesDialogComponent, ReleaseNotesDialogData>(ReleaseNotesDialogComponent, {
+      data: { releaseNotesUrl: this.versionInformation()?.releaseNotesUrl }
     });
-    this.getVersionInformation();
-  }
-
-  async getVersionInformation(): Promise<VersionInformation> {
-    const versionInformation = await this.versionApiService.getVersionInformation();
-    this.versionString = "v" + versionInformation.version;
-    this.releaseNotesUrl = versionInformation.releaseNotesUrl;
-    return versionInformation;
-  }
-
-  openReleaseNotesDialog(): void {
-    this.dialog.open(ReleaseNotesDialogComponent,{
-      data: {
-        releaseNotesUrl: this.releaseNotesUrl
-      }
-    });
-  }
-
-  private registerIcons(): void {
-    this.matIconRegistry.addSvgIcon(
-      `oneShotIcon`,
-      this.domSanitizer.bypassSecurityTrustResourceUrl("../assets/icons/oneShotIcon.svg"));
-
-      this.matIconRegistry.addSvgIcon(
-        `emptyPositionIcon`,
-        this.domSanitizer.bypassSecurityTrustResourceUrl("../assets/icons/emptyPositionIcon.svg"));
-
-      this.matIconRegistry.addSvgIcon(
-        `referenceAllAxisIcon`,
-        this.domSanitizer.bypassSecurityTrustResourceUrl("../assets/icons/referenceAllAxisIcon.svg"));
-
-        this.matIconRegistry.addSvgIcon(
-          `bottleChangePositionIcon`,
-          this.domSanitizer.bypassSecurityTrustResourceUrl("../assets/icons/bottleChangePositionIcon.svg"));
   }
 }

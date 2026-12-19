@@ -61,6 +61,15 @@ docker compose up --build
 ```
 The API is then available at http://localhost:5000/swagger.
 
+The client needs Node.js 24. It connects to the server on localhost:
+```
+cd SpiritSpenderClient
+npm ci
+npm start
+npm test
+```
+The client is then available at http://localhost:4200.
+
 ## Moving from MongoDB to SQLite
 Versions up to v0.5.0-fluidnc.13 store the settings in MongoDB. Before the update, save them from the running old server:
 ```

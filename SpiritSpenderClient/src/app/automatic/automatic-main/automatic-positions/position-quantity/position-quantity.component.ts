@@ -1,65 +1,39 @@
-import { Component, OnInit, Input, HostListener, ChangeDetectionStrategy } from '@angular/core';
-import { Quantity } from 'src/app/shared/types/position-settings';
-import { ShotGlassPositionsApiService } from 'src/app/shared/services/shot-glass-positions-api.service';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+import { ShotGlassPositionsApiService } from '../../../../shared/services/shot-glass-positions-api.service';
+import { Quantity } from '../../../../shared/types/position-settings';
+
+const LABELS: Record<Quantity, string> = {
+  [Quantity.empty]: 'empty',
+  [Quantity.oneShot]: 'single shot',
+  [Quantity.doubleShot]: 'double shot'
+};
+
+const NEXT_QUANTITY: Record<Quantity, Quantity> = {
+  [Quantity.empty]: Quantity.oneShot,
+  [Quantity.oneShot]: Quantity.doubleShot,
+  [Quantity.doubleShot]: Quantity.empty
+};
 
 @Component({
-    selector: 'app-position-quantity',
-    templateUrl: './position-quantity.component.html',
-    styleUrls: ['./position-quantity.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-position-quantity',
+  imports: [MatIconModule],
+  templateUrl: './position-quantity.component.html',
+  styleUrl: './position-quantity.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PositionQuantityComponent implements OnInit {
-  @Input() positionNumber: number;
-  @Input() quantity: Quantity;
-  @Input() disabled: boolean;
+export class PositionQuantityComponent {
+  private readonly positionsApiService = inject(ShotGlassPositionsApiService);
 
-  constructor(private positionsApiService: ShotGlassPositionsApiService) { }
+  readonly positionNumber = input.required<number>();
+  readonly quantity = model.required<Quantity>();
 
-  async ngOnInit(): Promise<void> {
-    if(this.disabled)
-    {
-      this.quantity = Quantity.empty;
-      await this.updateQuantity();
-    }
+  protected readonly Quantity = Quantity;
+  protected readonly label = computed(() => `Position ${this.positionNumber()}: ${LABELS[this.quantity()]}`);
+
+  protected async changeQuantity(): Promise<void> {
+    this.quantity.set(NEXT_QUANTITY[this.quantity()]);
+    await this.positionsApiService.updateQuantity(this.positionNumber(), this.quantity());
+    this.quantity.set(await this.positionsApiService.getQuantity(this.positionNumber()));
   }
-
-  public getQuantity() : string{
-    switch(this.quantity)
-    {
-      case Quantity.empty:
-        return "empty";
-      case Quantity.oneShot:
-        return "one";
-      case Quantity.doubleShot:
-        return "two";
-    }
-  }
-
-  @HostListener("click")
-  public async changeQuantity(): Promise<void>{
-    this.toggleQuantity();
-    await this.updateQuantity();
-  }
-
-  private toggleQuantity() : void{
-    switch(this.quantity)
-    {
-      case Quantity.empty:
-        this.quantity = Quantity.oneShot;
-        break;
-      case Quantity.oneShot:
-        this.quantity = Quantity.doubleShot;
-        break;
-      case Quantity.doubleShot:
-        this.quantity = Quantity.empty;
-        break;
-    }
-  }
-
-  private async updateQuantity(): Promise<void> {
-    await this.positionsApiService.updateQuantity(this.positionNumber, this.quantity);
-    this.quantity = await this.positionsApiService.getQuantity(this.positionNumber);
-  }
-
 }

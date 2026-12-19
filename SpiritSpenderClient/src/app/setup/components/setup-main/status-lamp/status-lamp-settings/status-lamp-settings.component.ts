@@ -1,39 +1,47 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { StatusLampSetting, StatusLampTexts } from 'src/app/setup/types/status-lamp-setting';
-import { StatusLampApiService } from 'src/app/setup/services/status-lamp-api.service';
-import { CopyHelper } from 'src/app/shared/Helpers/CopyHelper';
+import { ChangeDetectionStrategy, Component, inject, linkedSignal, OnInit, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { UnitsComponent } from '../../../../../shared/controls/units/units.component';
+import { UnitsType } from '../../../../../shared/types/units-type';
+import { StatusLampApiService } from '../../../../services/status-lamp-api.service';
+import { STATUS_LAMP_VALUES, StatusLampSetting, StatusLampValue } from '../../../../types/status-lamp-setting';
 
 @Component({
-    selector: 'app-status-lamp-settings',
-    templateUrl: './status-lamp-settings.component.html',
-    styleUrls: ['./status-lamp-settings.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-status-lamp-settings',
+  imports: [MatButtonModule, UnitsComponent],
+  templateUrl: './status-lamp-settings.component.html',
+  styleUrl: './status-lamp-settings.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class StatusLampSettingsComponent implements OnInit {
-  serverSettingValue: StatusLampSetting;
-  newSettingValue: StatusLampSetting;
+  private readonly statusLampApi = inject(StatusLampApiService);
 
-  constructor(private statusLampApi: StatusLampApiService) { }
-
-  public readonly blinkTimeOff = StatusLampTexts.blinkTimeOff;
-  public readonly blinkTimeOn = StatusLampTexts.blinkTimeOn;
+  protected readonly values = STATUS_LAMP_VALUES;
+  protected readonly serverSetting = signal<StatusLampSetting | undefined>(undefined);
+  protected readonly newSetting = linkedSignal(() => this.serverSetting());
 
   async ngOnInit(): Promise<void> {
-    try{
-      await this.getServerValues();
+    try {
+      await this.loadSetting();
     } catch (error) {
       console.error(error);
     }
   }
 
-  public async updateSettingValues(): Promise<void> {
-    await this.statusLampApi.updateSettings(this.newSettingValue);
-    await this.getServerValues();
+  protected changeValue(key: StatusLampValue, value: UnitsType | undefined): void {
+    this.newSetting.update(setting => setting && value ? { ...setting, [key]: value } : setting);
   }
 
-  private async getServerValues(): Promise<void> {
-    this.serverSettingValue = await this.statusLampApi.getSetting();
-    this.newSettingValue = <StatusLampSetting>CopyHelper.deepCopy(this.serverSettingValue);
+  protected async saveSetting(): Promise<void> {
+    const setting = this.newSetting();
+    if (!setting) {
+      return;
+    }
+
+    await this.statusLampApi.updateSettings(setting);
+    await this.loadSetting();
+  }
+
+  private async loadSetting(): Promise<void> {
+    this.serverSetting.set(await this.statusLampApi.getSetting());
   }
 }

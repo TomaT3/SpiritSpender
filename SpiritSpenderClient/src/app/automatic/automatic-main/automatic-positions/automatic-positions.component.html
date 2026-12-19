@@ -1,7 +1,9 @@
-@if (this.positionSettings) {
+@if (positionSettings(); as settings) {
   <div class="position-grid-container">
-    @for (positionSetting of this.positionSettings; track positionSetting) {
-      <app-position-quantity class="item" [positionNumber]="positionSetting.number" [disabled]="this.isPositionLocked(positionSetting.number)" [quantity]="positionSetting.quantity"></app-position-quantity>
+    @for (setting of settings; track setting.number) {
+      <app-position-quantity [positionNumber]="setting.number"
+                             [quantity]="setting.quantity"
+                             (quantityChange)="setQuantity(setting.number, $event)"></app-position-quantity>
     }
   </div>
 } @else {

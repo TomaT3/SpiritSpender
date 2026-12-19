@@ -1,9 +1,11 @@
-FROM node:18.12.1 AS build
+# Build with --platform linux/arm64. The Angular build itself runs on the platform of the build machine.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build
 WORKDIR /usr/src/app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run build:prod
 
-FROM arm64v8/nginx:1.23-alpine AS prod
-COPY --from=build /usr/src/app/dist/SpiritSpenderClient /usr/share/nginx/html
+FROM nginx:1.30-alpine AS prod
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /usr/src/app/dist/SpiritSpenderClient/browser /usr/share/nginx/html

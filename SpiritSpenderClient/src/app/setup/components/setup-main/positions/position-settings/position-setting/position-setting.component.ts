@@ -1,38 +1,35 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
-import { Quantity, Position, PositionSettting } from 'src/app/shared/types/position-settings';
-import { ShotGlassPositionsApiService } from 'src/app/shared/services/shot-glass-positions-api.service';
-import { CopyHelper } from 'src/app/shared/Helpers/CopyHelper';
+import { ChangeDetectionStrategy, Component, inject, input, linkedSignal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { UnitsComponent } from '../../../../../../shared/controls/units/units.component';
+import { ShotGlassPositionsApiService } from '../../../../../../shared/services/shot-glass-positions-api.service';
+import { Position } from '../../../../../../shared/types/position-settings';
 
 @Component({
-    selector: 'app-position-setting',
-    templateUrl: './position-setting.component.html',
-    styleUrls: ['./position-setting.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-position-setting',
+  imports: [MatButtonModule, UnitsComponent],
+  templateUrl: './position-setting.component.html',
+  styleUrl: './position-setting.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PositionSettingComponent implements OnInit {
-  @Input() positionNumber: number;
-  @Input() position: Position;
+export class PositionSettingComponent {
+  private readonly positionsApiService = inject(ShotGlassPositionsApiService);
 
-  newPosition: Position;
+  readonly positionNumber = input.required<number>();
+  readonly initialPosition = input.required<Position>();
 
-  constructor(private positionsApiService: ShotGlassPositionsApiService) { }
+  protected readonly position = linkedSignal(() => this.initialPosition());
+  protected readonly newPosition = linkedSignal(() => this.position());
 
-  ngOnInit(): void {
-    this.newPosition = <Position>CopyHelper.deepCopy(this.position);
+  protected changePosition(change: Partial<Position>): void {
+    this.newPosition.update(position => ({ ...position, ...change }));
   }
 
-  public async setPositionValue() : Promise<void> {
-    await this.positionsApiService.updatePosition(this.positionNumber, this.newPosition);
-    await this.getServerValues();
+  protected async setPositionValue(): Promise<void> {
+    await this.positionsApiService.updatePosition(this.positionNumber(), this.newPosition());
+    this.position.set(await this.positionsApiService.getPosition(this.positionNumber()));
   }
 
-  public async driveToPosition(): Promise<void> {
-    await this.positionsApiService.driveToPosition(this.positionNumber);
-  }
-
-  private async getServerValues(): Promise<void> {
-    this.position = await this.positionsApiService.getPosition(this.positionNumber);
-    this.newPosition = <Position>CopyHelper.deepCopy(this.position);
+  protected async driveToPosition(): Promise<void> {
+    await this.positionsApiService.driveToPosition(this.positionNumber());
   }
 }

@@ -1,16 +1,12 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { StatusLampActionsComponent } from './status-lamp-actions/status-lamp-actions.component';
+import { StatusLampSettingsComponent } from './status-lamp-settings/status-lamp-settings.component';
 
 @Component({
-    selector: 'app-status-lamp',
-    templateUrl: './status-lamp.component.html',
-    styleUrls: ['./status-lamp.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-status-lamp',
+  imports: [StatusLampActionsComponent, StatusLampSettingsComponent],
+  templateUrl: './status-lamp.component.html',
+  styleUrl: './status-lamp.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class StatusLampComponent implements OnInit {
-
-  constructor() { }
-
-  ngOnInit(): void {
-  }
-}
+export class StatusLampComponent { }

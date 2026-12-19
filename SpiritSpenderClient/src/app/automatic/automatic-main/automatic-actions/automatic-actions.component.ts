@@ -1,26 +1,23 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { AutomaticApiService } from '../../services/automatic-api.service';
 
 @Component({
-    selector: 'app-automatic-actions',
-    templateUrl: './automatic-actions.component.html',
-    styleUrls: ['./automatic-actions.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-automatic-actions',
+  imports: [MatButtonModule, MatIconModule],
+  templateUrl: './automatic-actions.component.html',
+  styleUrl: './automatic-actions.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AutomaticActionsComponent implements OnInit {
+export class AutomaticActionsComponent {
+  private readonly automaticApiService = inject(AutomaticApiService);
 
-  constructor(private automaticApiService: AutomaticApiService) { }
-
-  ngOnInit(): void {
-  }
-
-  public async referenceAllAxis(): Promise<void> {
+  protected async referenceAllAxis(): Promise<void> {
     await this.automaticApiService.referenceAllAxis();
   }
 
-    public async goToBottleChangePosition(): Promise<void> {
-      await this.automaticApiService.goToBottleChangePosition();
+  protected async goToBottleChangePosition(): Promise<void> {
+    await this.automaticApiService.goToBottleChangePosition();
   }
-
 }

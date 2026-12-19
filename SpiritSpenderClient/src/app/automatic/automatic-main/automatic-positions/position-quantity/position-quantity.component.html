@@ -1,24 +1,14 @@
-<div class="container">
-  @switch (this.quantity) {
-    @case (0) {
-      <button mat-icon-button class="large" [disabled]="this.disabled">
-        <mat-icon svgIcon="emptyPositionIcon"></mat-icon>
-      </button>
+<button type="button" [attr.aria-label]="label()" (click)="changeQuantity()">
+  @switch (quantity()) {
+    @case (Quantity.empty) {
+      <mat-icon svgIcon="emptyPositionIcon"></mat-icon>
     }
-    @case (1) {
-      <button mat-icon-button class="large" color="primary">
-        <mat-icon svgIcon="oneShotIcon"></mat-icon>
-      </button>
+    @case (Quantity.oneShot) {
+      <mat-icon svgIcon="oneShotIcon" color="primary"></mat-icon>
     }
-    @case (2) {
-      <div>
-        <button mat-icon-button class="large" color="warn">
-          <mat-icon svgIcon="oneShotIcon"></mat-icon>
-        </button>
-        <button mat-icon-button class="large" color="warn">
-          <mat-icon svgIcon="oneShotIcon"></mat-icon>
-        </button>
-      </div>
+    @case (Quantity.doubleShot) {
+      <mat-icon svgIcon="oneShotIcon" color="warn"></mat-icon>
+      <mat-icon svgIcon="oneShotIcon" color="warn"></mat-icon>
     }
   }
-</div>
+</button>
