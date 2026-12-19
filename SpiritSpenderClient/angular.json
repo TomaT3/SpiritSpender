@@ -72,18 +72,18 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "SpiritSpenderClient:build"
+            "buildTarget": "SpiritSpenderClient:build"
           },
           "configurations": {
             "production": {
-              "browserTarget": "SpiritSpenderClient:build:production"
+              "buildTarget": "SpiritSpenderClient:build:production"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "SpiritSpenderClient:build"
+            "buildTarget": "SpiritSpenderClient:build"
           }
         },
         "test": {
