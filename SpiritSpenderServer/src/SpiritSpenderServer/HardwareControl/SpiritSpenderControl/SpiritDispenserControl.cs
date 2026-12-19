@@ -13,6 +13,7 @@ public class SpiritDispenserControl : ISpiritDispenserControl
 {
     private string _name;
     private readonly BehaviorSubject<Status> _currentStatus;
+    private readonly BehaviorSubject<SpiritDispenserMovement> _movement = new(SpiritDispenserMovement.Unknown);
     private ISpiritDispenserSettingRepository _spiritDispenserSettingRepository;
     private ILinearMotor _spiritSpenderMotor;
     private IEmergencyStop _emergencyStop;
@@ -63,6 +64,8 @@ public class SpiritDispenserControl : ISpiritDispenserControl
 
     public IObservable<Status> GetStatusObservable() => _currentStatus.AsObservable();
 
+    public IObservable<SpiritDispenserMovement> GetMovementObservable() => _movement.DistinctUntilChanged();
+
     public async Task UpdateSettingsAsync(SpiritDispenserSetting setting)
     {
         await _spiritDispenserSettingRepository.Update(setting);
@@ -84,6 +87,7 @@ public class SpiritDispenserControl : ISpiritDispenserControl
         }
 
         var timeToMoveMotorCompletelyUp = SpiritDispenserSetting.DriveTimeFromReleaseToHomePosition + SpiritDispenserSetting.DriveTimeFromHomePosToBottleChange;
+        AnnounceMovement(SpiritDispenserPosition.BottleChange, timeToMoveMotorCompletelyUp, token);
         await _spiritSpenderMotor.DriveForwardAsync(timeToMoveMotorCompletelyUp, token);
         FinishMovement(SpiritDispenserPosition.BottleChange, token);
     }
@@ -159,24 +163,28 @@ public class SpiritDispenserControl : ISpiritDispenserControl
 
     private async Task FromHomeToReleasePosition(CancellationToken token)
     {
+        AnnounceMovement(SpiritDispenserPosition.ReleaseSpirit, SpiritDispenserSetting.DriveTimeFromHomeToReleasePosition, token);
         await _spiritSpenderMotor.DriveBackwardAsync(SpiritDispenserSetting.DriveTimeFromHomeToReleasePosition, token);
         FinishMovement(SpiritDispenserPosition.ReleaseSpirit, token);
     }
 
     private async Task FromReleaseToHomePosition(CancellationToken token)
     {
+        AnnounceMovement(SpiritDispenserPosition.Home, SpiritDispenserSetting.DriveTimeFromReleaseToHomePosition, token);
         await _spiritSpenderMotor.DriveForwardAsync(SpiritDispenserSetting.DriveTimeFromReleaseToHomePosition, token);
         FinishMovement(SpiritDispenserPosition.Home, token);
     }
 
     private async Task FromHomeToBottleChangePosition(CancellationToken token)
     {
+        AnnounceMovement(SpiritDispenserPosition.BottleChange, SpiritDispenserSetting.DriveTimeFromHomePosToBottleChange, token);
         await _spiritSpenderMotor.DriveForwardAsync(SpiritDispenserSetting.DriveTimeFromHomePosToBottleChange, token);
         FinishMovement(SpiritDispenserPosition.BottleChange, token);
     }
 
     private async Task FromBottleChangeToHomePosition(CancellationToken token)
     {
+        AnnounceMovement(SpiritDispenserPosition.Home, SpiritDispenserSetting.DriveTimeFromBottleChangeToHomePos, token);
         await _spiritSpenderMotor.DriveBackwardAsync(SpiritDispenserSetting.DriveTimeFromBottleChangeToHomePos, token);
         FinishMovement(SpiritDispenserPosition.Home, token);
     }
@@ -191,6 +199,15 @@ public class SpiritDispenserControl : ISpiritDispenserControl
         }
     }
 
+    private void AnnounceMovement(SpiritDispenserPosition target, Duration drivingTime, CancellationToken token)
+    {
+        lock (_lock)
+        {
+            if (!token.IsCancellationRequested)
+                _movement.OnNext(new SpiritDispenserMovement(CurrentPosition, target, drivingTime));
+        }
+    }
+
     private void FinishMovement(SpiritDispenserPosition newPosition, CancellationToken token)
     {
         lock (_lock)
@@ -199,6 +216,7 @@ public class SpiritDispenserControl : ISpiritDispenserControl
                 return; // the emergency stop has already set position and status
 
             CurrentPosition = newPosition;
+            _movement.OnNext(SpiritDispenserMovement.StandingAt(newPosition));
             _currentStatus.OnNext(Status.Ready);
         }
     }
@@ -227,6 +245,7 @@ public class SpiritDispenserControl : ISpiritDispenserControl
             movement = _cancelMovementTokensource;
             _cancelMovementTokensource = new CancellationTokenSource();
             CurrentPosition = SpiritDispenserPosition.Undefined; // requires a new reference drive
+            _movement.OnNext(SpiritDispenserMovement.Unknown);
         }
 
         movement.Cancel();

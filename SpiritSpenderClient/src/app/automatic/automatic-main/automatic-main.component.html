@@ -1,10 +1,16 @@
-<div class="container">
-  <div class="axis-positions">
-    <app-units title="X" [unitsParameter]="currentPosition()?.x" [editable]="false"></app-units>
-    <app-units title="Y" [unitsParameter]="currentPosition()?.y" [editable]="false"></app-units>
-  </div>
-  <app-automatic-positions></app-automatic-positions>
-  <button mat-raised-button class="item large" color="warn" (click)="releaseTheSpirit()">--&gt; Release the spirit ! &lt;--</button>
-  <app-automatic-actions class="item"></app-automatic-actions>
-  <button mat-raised-button class="item large" color="primary" (click)="clearSpiritPositions()">Clear spirit positions</button>
+<app-machine-twin [settings]="settings()"
+                  [position]="position()"
+                  [state]="state()"
+                  [glassBelowBottle]="glassBelowBottle()"
+                  (quantityChange)="setQuantity($event.positionNumber, $event.quantity)"></app-machine-twin>
+
+<div class="controls">
+  <dl class="coordinates">
+    <div><dt>X</dt><dd>{{coordinates().x}}</dd></div>
+    <div><dt>Y</dt><dd>{{coordinates().y}}</dd></div>
+  </dl>
+  <p class="description" role="status">{{description()}}</p>
+  <button mat-flat-button class="pour" [disabled]="!canPour()" (click)="releaseTheSpirit()">Release the spirit!</button>
+  <app-automatic-actions [isReferenceNeeded]="isReferenceNeeded()"></app-automatic-actions>
+  <button mat-button (click)="clearGlasses()">Clear all glasses</button>
 </div>

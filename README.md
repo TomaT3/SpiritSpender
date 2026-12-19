@@ -40,7 +40,8 @@ tbd
 - Nginx Webserver (AngularApp for UI)
   - AngularApp to control the spirit spender from e.g. mobile phone with two main tasks:
     - Setup: setup hardware / change settings
-    - Automatic: tell how much to fill in each glas and start filling process
+    - Pour: tap the glasses to choose how much to fill in and start the filling process. The page shows the machine live:
+      position of the bottle, state of the dispenser and the signal tower
 
 ## Emergency stop
 The emergency stop cuts off the stepper motors in hardware. The server also stops the dispenser motor and sends a soft reset to FluidNC.

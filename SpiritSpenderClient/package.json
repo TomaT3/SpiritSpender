@@ -18,8 +18,11 @@
     "@angular/material": "^22.3.4",
     "@angular/platform-browser": "^22.3.4",
     "@angular/router": "^22.3.4",
+    "@fontsource-variable/saira": "^5.3.1",
+    "@fontsource/saira-stencil-one": "^5.3.1",
     "@microsoft/signalr": "^10.0.11",
     "rxjs": "^7.8.2",
+    "three": "^0.187.0",
     "tslib": "^2.8.1"
   },
   "devDependencies": {
@@ -27,6 +30,7 @@
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
     "@angular/language-service": "^22.3.4",
+    "@types/three": "^0.187.0",
     "jsdom": "^31.3.0",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"

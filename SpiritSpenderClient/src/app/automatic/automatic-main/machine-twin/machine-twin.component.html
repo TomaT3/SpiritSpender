@@ -1,0 +1,12 @@
+<canvas #canvas aria-hidden="true"></canvas>
+
+@for (glass of glasses(); track glass.setting.number) {
+  <app-shot-glass [positionNumber]="glass.setting.number"
+                  [quantity]="glass.setting.quantity"
+                  [isBelowBottle]="glassBelowBottle() === glass.setting.number"
+                  [isFlat]="isFlat()"
+                  (quantityChange)="quantityChange.emit({ positionNumber: glass.setting.number, quantity: $event })"
+                  [style.left]="glass.left"
+                  [style.top]="glass.top"
+                  [style.width]="glass.size"></app-shot-glass>
+}

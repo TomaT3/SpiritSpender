@@ -1,13 +1,13 @@
 @if (serverSetting(); as setting) {
-  <h1>Server value</h1>
-  <h1>New value</h1>
+  <h2>Server value</h2>
+  <h2>New value</h2>
 
   @for (value of values; track value.key) {
     <app-units [title]="value.title" [unitsParameter]="setting[value.key]" [editable]="false"></app-units>
     <app-units [title]="value.title" [unitsParameter]="newSetting()?.[value.key]" (unitsParameterChange)="changeValue(value.key, $event)" [editable]="true"></app-units>
   }
 
-  <button mat-raised-button class="save" color="primary" (click)="saveSetting()">Save values to server</button>
+  <button mat-flat-button class="save" (click)="saveSetting()">Save values to server</button>
 } @else {
   Loading server data...
 }

@@ -1,12 +1,34 @@
+@use '@angular/material' as mat;
+
 :host {
-  display: flex;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  @include mat.button-overrides((
+    outlined-container-height: 52px,
+    outlined-container-shape: 10px,
+    outlined-horizontal-padding: 8px
+  ));
 }
 
-.rotate-180-scale {
-  transform: rotate(180deg) scale(1.5);
+// With :host it wins over the size set by Material. Its min-height leaves a gap below the icon.
+:host button > mat-icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
 }
 
-.scale {
-  transform: scale(1.5);
+.upside-down {
+  transform: rotate(180deg) scale(1.4);
+}
+
+.next-step {
+  background: var(--bottle-green);
+
+  @include mat.button-overrides((outlined-label-text-color: #ffffff));
+
+  // The lines of the icon are black
+  mat-icon { filter: invert(1); }
 }

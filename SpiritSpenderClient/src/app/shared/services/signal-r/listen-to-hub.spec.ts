@@ -34,11 +34,15 @@ describe('listenToHub', () => {
   });
 
   it('connects again when the connection is lost', async () => {
-    listenToHub('axis', 'PositionChanged', () => undefined);
+    const isConnected = listenToHub('axis', 'PositionChanged', () => undefined);
+    expect(isConnected()).toBe(false);
     await vi.advanceTimersByTimeAsync(0);
+    expect(isConnected()).toBe(true);
 
     close();
+    expect(isConnected()).toBe(false);
     await vi.advanceTimersByTimeAsync(5000);
+    expect(isConnected()).toBe(true);
 
     expect(start).toHaveBeenCalledTimes(2);
   });

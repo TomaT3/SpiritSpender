@@ -6,5 +6,5 @@
 <app-units title="New X" [unitsParameter]="newPosition().x" (unitsParameterChange)="changePosition({ x: $event })" [editable]="true"></app-units>
 <app-units title="New Y" [unitsParameter]="newPosition().y" (unitsParameterChange)="changePosition({ y: $event })" [editable]="true"></app-units>
 
-<button mat-raised-button color="primary" (click)="setPositionValue()">Set Pos</button>
-<button mat-fab (click)="driveToPosition()">GoTo</button>
+<button mat-flat-button (click)="setPositionValue()">Set Pos</button>
+<button mat-stroked-button (click)="driveToPosition()">GoTo</button>

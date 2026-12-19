@@ -1,5 +1,6 @@
-<mat-toolbar color="primary">
-  <nav mat-tab-nav-bar backgroundColor="primary" [tabPanel]="tabPanel">
+<header>
+  <span class="name">SpiritSpender</span>
+  <nav mat-tab-nav-bar [tabPanel]="tabPanel" mat-stretch-tabs="false">
     @for (link of navLinks; track link.path) {
       <a mat-tab-link
          [routerLink]="link.path"
@@ -9,11 +10,10 @@
       </a>
     }
   </nav>
-  <span class="spacer"></span>
-  <button mat-flat-button class="version" aria-label="Release notes" (click)="openReleaseNotesDialog()">
+  <button type="button" class="version" aria-label="Release notes" (click)="openReleaseNotesDialog()">
     @if (versionInformation(); as information) { v{{information.version}} }
   </button>
-</mat-toolbar>
+</header>
 
 <mat-tab-nav-panel #tabPanel>
   <router-outlet></router-outlet>
