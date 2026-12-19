@@ -72,8 +72,21 @@ public class SpiritSpenderApp : WebApplicationFactory<Program>
 
     public async Task ReferenceAsync()
     {
+        await WaitForInitialEmergencyStopStateAsync();
         await Automatic.ReferenceAllAxis();
         await WaitForStatusAsync(Status.Ready);
+    }
+
+    /// <summary>
+    /// The emergency stop reports its state once after the debounce time, which resets the axes to "not ready".
+    /// The simulated reference drive can be faster than that, so get the report out of the way first.
+    /// </summary>
+    private async Task WaitForInitialEmergencyStopStateAsync()
+    {
+        var reported = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        EmergencyStop.EmergencyStopPressedChanged += _ => reported.TrySetResult();
+        EmergencyStop.SetDebounceTime(1);
+        await reported.Task.WaitAsync(TimeSpan.FromSeconds(5));
     }
 
     public Task WaitForStatusAsync(Status expected) => WaitForStatusAsync(Automatic, expected);

@@ -50,8 +50,10 @@ public sealed class AutomaticModeTests : IDisposable
         }
 
         var pressed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        _app.EmergencyStop.EmergencyStopPressedChanged += isPressed => pressed.TrySetResult();
-        _app.EmergencyStop.SetDebounceTime(1);
+        _app.EmergencyStop.EmergencyStopPressedChanged += isPressed =>
+        {
+            if (isPressed) pressed.TrySetResult();
+        };
         var pouring = _app.Automatic.ReleaseTheSpiritAsync();
         _app.EmergencyStop.SetEmergencyStop(true);
         await pressed.Task.WaitAsync(TimeSpan.FromSeconds(5));
