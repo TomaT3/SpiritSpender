@@ -1,15 +1,10 @@
 namespace SpiritSpenderServer.Tests;
 
-using System.Globalization;
 using System.Text;
-using MongoDB.Bson;
-using MongoDB.Bson.Serialization;
 using SpiritSpenderServer.Persistence.Positions;
-using SpiritSpenderServer.Persistence.Serialization;
-using UnitsNet;
 
 /// <summary>
-/// Pins the formats the client and the existing database rely on, so that package updates cannot change them unnoticed.
+/// Pins the format the client and tools/settings.sh rely on, so that package updates cannot change them unnoticed.
 /// </summary>
 public sealed class DataFormatTests : IDisposable
 {
@@ -35,45 +30,7 @@ public sealed class DataFormatTests : IDisposable
         var response = await _app.CreateClient().PutAsync("api/ShotGlassPositions/2/position", new StringContent(body, Encoding.UTF8, "application/json"));
 
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
-        var position = (await _app.Positions.GetSettingAsync(2)).Position;
+        var position = (await _app.Positions.GetSettingAsync(2))!.Position;
         Assert.Equal((10.5, 20), (position.X.Millimeters, position.Y.Millimeters));
-    }
-
-    [Fact]
-    public void Database_stores_quantities_as_text()
-    {
-        // Invariant as in the container. UnitsNet writes with the UI culture but parses with the regular one.
-        var (culture, uiCulture) = (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
-        CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
-        try
-        {
-            Assert.Equal("82.7 mm", Store(new LengthBsonSerializer(), Length.FromMillimeters(82.7)));
-            Assert.Equal("1.4 s", Store(new DurationBsonSerializer(), Duration.FromSeconds(1.4)));
-            Assert.Equal(82.7, Load(new LengthBsonSerializer(), "82.7 mm").Millimeters, precision: 6);
-            Assert.Equal(1.4, Load(new DurationBsonSerializer(), "1.4 s").Seconds, precision: 6);
-        }
-        finally
-        {
-            (CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture) = (culture, uiCulture);
-        }
-    }
-
-    private static string Store<T>(IBsonSerializer<T> serializer, T value)
-    {
-        var document = new BsonDocument();
-        using var writer = new MongoDB.Bson.IO.BsonDocumentWriter(document);
-        writer.WriteStartDocument();
-        writer.WriteName("v");
-        serializer.Serialize(BsonSerializationContext.CreateRoot(writer), value);
-        writer.WriteEndDocument();
-        return document["v"].AsString;
-    }
-
-    private static T Load<T>(IBsonSerializer<T> serializer, string value)
-    {
-        using var reader = new MongoDB.Bson.IO.BsonDocumentReader(new BsonDocument("v", value));
-        reader.ReadStartDocument();
-        reader.ReadName();
-        return serializer.Deserialize(BsonDeserializationContext.CreateRoot(reader));
     }
 }

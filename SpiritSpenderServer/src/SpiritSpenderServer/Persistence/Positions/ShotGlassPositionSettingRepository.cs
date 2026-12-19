@@ -1,100 +1,53 @@
-﻿namespace SpiritSpenderServer.Persistence.Positions;
+namespace SpiritSpenderServer.Persistence.Positions;
 
-using MongoDB.Driver;
+using Microsoft.Data.Sqlite;
+using UnitsNet;
 
-class ShotGlassPositionSettingRepository : IShotGlassPositionSettingRepository
+public class ShotGlassPositionSettingRepository : IShotGlassPositionSettingRepository
 {
-    private readonly ISpiritSpenderDBContext _context;
-    public ShotGlassPositionSettingRepository(ISpiritSpenderDBContext context)
-    {
-        _context = context;
-    }
+    private const string Select = "SELECT Number, XMillimeters, YMillimeters, Quantity FROM ShotGlassPositions";
+
+    private readonly SpiritSpenderDatabase _database;
+
+    public ShotGlassPositionSettingRepository(SpiritSpenderDatabase database) => _database = database;
 
     public async Task<IEnumerable<ShotGlassPositionSetting>> GetAllSettingsAsync()
-    {
-        return await _context
-                        .ShotGlassPositionSettings
-                        .Find(_ => true)
-                        .ToListAsync();
-    }
+        => await _database.QueryAsync($"{Select} ORDER BY Number", Map);
 
-    public Task<ShotGlassPositionSetting> GetSettingAsync(int positionNumber)
-    {
-        FilterDefinition<ShotGlassPositionSetting> filter = Builders<ShotGlassPositionSetting>.Filter.Eq(m => m.Number, positionNumber);
-        return _context
-                .ShotGlassPositionSettings
-                .Find(filter)
-                .FirstOrDefaultAsync();
-    }
+    public async Task<ShotGlassPositionSetting?> GetSettingAsync(int positionNumber)
+        => (await _database.QueryAsync($"{Select} WHERE Number = $number", Map, ("$number", positionNumber))).SingleOrDefault();
 
     public async Task<long> GetCountAsync()
-    {
-        return await _context.ShotGlassPositionSettings.CountDocumentsAsync(s => s.Number > 0);
-    }
+        => (await _database.QueryAsync("SELECT COUNT(*) FROM ShotGlassPositions", reader => reader.GetInt64(0))).Single();
 
-    public async Task CreateAsync(ShotGlassPositionSetting shotGlassPositionSetting)
-    {
-        await _context.ShotGlassPositionSettings.InsertOneAsync(shotGlassPositionSetting);
-    }
+    public Task CreateAsync(ShotGlassPositionSetting setting)
+        => _database.ExecuteAsync(
+            "INSERT INTO ShotGlassPositions (Number, XMillimeters, YMillimeters, Quantity) VALUES ($number, $x, $y, $quantity)",
+            ("$number", setting.Number),
+            ("$x", setting.Position.X.Millimeters),
+            ("$y", setting.Position.Y.Millimeters),
+            ("$quantity", (int)setting.Quantity));
 
     public async Task<bool> UpdatePositionAsync(int positionNumber, Position position)
-    {
-        var updateResult =
-            await _context
-                    .ShotGlassPositionSettings
-                    .UpdateOneAsync<ShotGlassPositionSetting>(
-                f => f.Number == positionNumber,
-                Builders<ShotGlassPositionSetting>.Update.Set(f => f.Position, position));
-
-        return updateResult.IsAcknowledged
-                && updateResult.ModifiedCount > 0;
-    }
+        => await _database.ExecuteAsync(
+            "UPDATE ShotGlassPositions SET XMillimeters = $x, YMillimeters = $y WHERE Number = $number",
+            ("$number", positionNumber),
+            ("$x", position.X.Millimeters),
+            ("$y", position.Y.Millimeters)) > 0;
 
     public async Task<bool> UpdateQuantityAsync(int positionNumber, Quantity quantity)
-    {
-        var updateResult =
-            await _context
-                    .ShotGlassPositionSettings
-                    .UpdateOneAsync<ShotGlassPositionSetting>(
-                f => f.Number == positionNumber,
-                Builders<ShotGlassPositionSetting>.Update.Set(f => f.Quantity, quantity));
-
-        return updateResult.IsAcknowledged
-                && updateResult.ModifiedCount > 0;
-    }
+        => await _database.ExecuteAsync(
+            "UPDATE ShotGlassPositions SET Quantity = $quantity WHERE Number = $number",
+            ("$number", positionNumber),
+            ("$quantity", (int)quantity)) > 0;
 
     public async Task<bool> ClearQuantityAsync()
-    {
-        var updateResult =
-            await _context
-                    .ShotGlassPositionSettings
-                    .UpdateManyAsync<ShotGlassPositionSetting>(
-                f => true,
-                Builders<ShotGlassPositionSetting>.Update.Set(f => f.Quantity, Quantity.Empty));
+        => await _database.ExecuteAsync("UPDATE ShotGlassPositions SET Quantity = $empty", ("$empty", (int)Quantity.Empty)) > 0;
 
-        return updateResult.IsAcknowledged
-            && updateResult.ModifiedCount > 0;
-    }
-
-    public async Task<bool> UpdateAsync(ShotGlassPositionSetting shotGlassPositionSetting)
+    private static ShotGlassPositionSetting Map(SqliteDataReader reader) => new()
     {
-        ReplaceOneResult updateResult =
-            await _context
-                    .ShotGlassPositionSettings
-                    .ReplaceOneAsync(
-                        filter: g => g.Number == shotGlassPositionSetting.Number,
-                        replacement: shotGlassPositionSetting);
-        return updateResult.IsAcknowledged
-                && updateResult.ModifiedCount > 0;
-    }
-
-    public async Task<bool> DeleteAsync(int positionNumber)
-    {
-        FilterDefinition<ShotGlassPositionSetting> filter = Builders<ShotGlassPositionSetting>.Filter.Eq(m => m.Number, positionNumber);
-        DeleteResult deleteResult = await _context
-                                            .ShotGlassPositionSettings
-                                            .DeleteOneAsync(filter);
-        return deleteResult.IsAcknowledged
-            && deleteResult.DeletedCount > 0;
-    }
+        Number = reader.GetInt32(0),
+        Position = new Position { X = Length.FromMillimeters(reader.GetDouble(1)), Y = Length.FromMillimeters(reader.GetDouble(2)) },
+        Quantity = (Quantity)reader.GetInt32(3),
+    };
 }

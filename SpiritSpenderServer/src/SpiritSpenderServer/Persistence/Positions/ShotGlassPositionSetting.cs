@@ -1,12 +1,10 @@
 ﻿namespace SpiritSpenderServer.Persistence.Positions;
 
-using MongoDB.Bson.Serialization.Attributes;
 using Newtonsoft.Json;
 using UnitsNet;
 
 public class ShotGlassPositionSetting
 {
-    [BsonId]
     [JsonProperty]
     public int Number { get; set; }
     [JsonProperty]

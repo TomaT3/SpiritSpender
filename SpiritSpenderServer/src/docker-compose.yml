@@ -7,10 +7,11 @@ services:
       context: .
       dockerfile: SpiritSpenderServer/Dockerfile
     environment:
-      MongoDB__Host: mongo
       CommonServerSettings__UseSimulation: true
     ports:
      - 5000:80
+    volumes:
+     - spiritspender-data:/app/data
 
  # angular-client:
  #   image: ${DOCKER_REGISTRY-}angular-client
@@ -20,21 +21,5 @@ services:
  #   ports:
  #    - 4200:80
 
-  mongo:
-    image: mongo
-    restart: always
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: example
-    ports:
-      - 27017:27017
-  mongo-express:
-    image: mongo-express
-    restart: always
-    ports:
-      - 8081:8081
-    environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: root
-      ME_CONFIG_MONGODB_ADMINPASSWORD: example
-    depends_on:
-      - mongo
+volumes:
+  spiritspender-data:

@@ -7,25 +7,39 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using SpiritSpenderServer.Automatic;
+using SpiritSpenderServer.Config;
 using SpiritSpenderServer.HardwareControl;
 using SpiritSpenderServer.HardwareControl.EmergencyStop;
 using SpiritSpenderServer.Interface.HardwareControl;
 using SpiritSpenderServer.Interface.NcCommunication;
+using SpiritSpenderServer.Persistence;
 using SpiritSpenderServer.Persistence.Positions;
 using SpiritSpenderServer.Persistence.SpiritDispenserSettings;
-using SpiritSpenderServer.Persistence.StatusLampSettings;
 using SpiritSpenderServer.Simulation.FluidNc;
 using SpiritSpenderServer.Simulation.HardwareControlMock;
 using UnitsNet;
 
 /// <summary>
-/// The real server in simulation mode, with a fast FluidNC simulator and without a database.
+/// The real server in simulation mode, with a fast FluidNC simulator and a temporary database.
 /// </summary>
 public class SpiritSpenderApp : WebApplicationFactory<Program>
 {
     public const int DispenserForwardPin = 18;
     public const int DispenserBackwardPin = 23;
+
+    private readonly string _databasePath;
+    private readonly bool _deleteDatabase;
+
+    public SpiritSpenderApp() : this(Path.Combine(Path.GetTempPath(), $"spiritspender-{Guid.NewGuid():N}.db"))
+    {
+        _deleteDatabase = true;
+        var database = new SpiritSpenderDatabase(Options.Create(new DatabaseConfig { Path = _databasePath }));
+        new SpiritDispenserSettingRepository(database).Create(FastDispenser()).GetAwaiter().GetResult();
+    }
+
+    public SpiritSpenderApp(string databasePath) => _databasePath = databasePath;
 
     public RecordingGpioPinFactory Gpio { get; } = new();
 
@@ -40,20 +54,20 @@ public class SpiritSpenderApp : WebApplicationFactory<Program>
         builder.ConfigureAppConfiguration(config => config.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["CommonServerSettings:UseSimulation"] = "true",
+            ["Database:Path"] = _databasePath,
         }));
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IGpioPinFactory>(Gpio);
             services.AddSingleton<ISerialCommunication>(_ => new FluidNcSimulator(new FluidNcSimulatorOptions { SpeedFactor = 20 }));
-            services.AddSingleton<IShotGlassPositionSettingRepository, InMemoryPositions>();
-            services.AddSingleton<IStatusLampSettingRepository, InMemoryLampSettings>();
-            services.AddSingleton<ISpiritDispenserSettingRepository>(_ =>
-            {
-                var settings = new InMemoryDispenserSettings();
-                settings.Create(FastDispenser());
-                return settings;
-            });
         });
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing && _deleteDatabase)
+            File.Delete(_databasePath);
     }
 
     public async Task ReferenceAsync()

@@ -1,7 +1,6 @@
 namespace SpiritSpenderServer;
 
 using Microsoft.OpenApi.Models;
-using MongoDB.Bson.Serialization;
 using NC_Communication;
 using NC_Communication.AxisConfigurations;
 using SpiritSpenderServer.API.SignalR.Hubs;
@@ -18,7 +17,6 @@ using SpiritSpenderServer.Interface.HardwareControl;
 using SpiritSpenderServer.Interface.NcCommunication;
 using SpiritSpenderServer.Persistence;
 using SpiritSpenderServer.Persistence.Positions;
-using SpiritSpenderServer.Persistence.Serialization;
 using SpiritSpenderServer.Persistence.SpiritDispenserSettings;
 using SpiritSpenderServer.Persistence.StatusLampSettings;
 using SpiritSpenderServer.Simulation;
@@ -45,8 +43,7 @@ public class Startup
         services.AddSignalR().AddNewtonsoftJsonProtocol(action => action.PayloadSerializerSettings.Converters.Add(new UnitsNetJsonConverter()));
         services.AddControllers().AddNewtonsoftJson(action => action.SerializerSettings.Converters.Add(new UnitsNetJsonConverter()));
 
-        BsonSerializer.RegisterSerializationProvider(new UnitNetSerializationProvider());
-        services.AddSingleton<ISpiritSpenderDBContext, SpiritSpenderDBContext>();
+        services.AddSingleton<SpiritSpenderDatabase>();
         services.AddSingleton<ISpiritDispenserSettingRepository, SpiritDispenserSettingRepository>();
         services.AddSingleton<IShotGlassPositionSettingRepository, ShotGlassPositionSettingRepository>();
         services.AddSingleton<IStatusLampSettingRepository, StatusLampSettingRepository>();

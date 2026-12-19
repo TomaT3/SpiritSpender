@@ -39,7 +39,7 @@ public class SpiritDispenserControl : ISpiritDispenserControl
 
     public async Task InitAsync()
     {
-        SpiritDispenserSetting = await _spiritDispenserSettingRepository.GetSpiritDispenserSetting(_name);
+        SpiritDispenserSetting = (await _spiritDispenserSettingRepository.GetSpiritDispenserSetting(_name))!;
         if (SpiritDispenserSetting == null)
         {
             SpiritDispenserSetting = new SpiritDispenserSetting
@@ -62,7 +62,7 @@ public class SpiritDispenserControl : ISpiritDispenserControl
     public async Task UpdateSettingsAsync(SpiritDispenserSetting setting)
     {
         await _spiritDispenserSettingRepository.Update(setting);
-        SpiritDispenserSetting = await _spiritDispenserSettingRepository.GetSpiritDispenserSetting(_name);
+        SpiritDispenserSetting = await _spiritDispenserSettingRepository.GetSpiritDispenserSetting(_name) ?? SpiritDispenserSetting;
     }
 
     public async Task ReferenceDriveAsync()
