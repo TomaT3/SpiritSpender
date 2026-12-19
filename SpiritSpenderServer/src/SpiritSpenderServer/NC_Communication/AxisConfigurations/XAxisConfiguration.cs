@@ -12,4 +12,5 @@ public class XAxisConfiguration : AxisConfiguration, IXAxisConfiguration
     }
 
     public override string AxisName => "X";
+    public override Length StepSize => Length.FromMillimeters(0.01);
 }

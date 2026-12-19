@@ -47,6 +47,34 @@ public sealed class FluidNcSimulatorTests : IAsyncLifetime
         await ExpectAsync("ALARM:2");
     }
 
+    [Fact]
+    public async Task After_a_limit_alarm_only_a_reset_makes_homing_possible()
+    {
+        _simulator.Write("$H\nG0 X248.2\n");
+        await ExpectAsync("[MSG:INFO: Reset to continue]");
+
+        _simulator.Write("$H\n");
+        _simulator.Write("\x18");
+        Assert.DoesNotContain(await ExpectAsync("<Alarm|MPos:0.000,0.000,0.000|FS:0,0>"), m => m.StartsWith("<Home|"));
+
+        _simulator.Write("$H\n");
+        await ExpectAsync("<Idle|MPos:0.000,0.000,0.000|FS:0,0>");
+    }
+
+    [Fact]
+    public async Task Soft_reset_aborts_the_movement_and_discards_queued_commands()
+    {
+        _simulator.Write("$H\n");
+        await ExpectAsync("<Idle|MPos:0.000,0.000,0.000|FS:0,0>");
+        _simulator.Write("$Report/Interval=5\nG0 X248\nG0 X0\n");
+        await ExpectAsync("<Run|MPos:0.000,0.000,0.000|FS:0,0>");
+
+        _simulator.Write("\x18");
+
+        await ExpectAsync("ALARM:3");
+        Assert.DoesNotContain(await ExpectAsync("Grbl 3.6 [FluidNC v3.6.6 (simulated) '$' for help]"), m => m.StartsWith("<Run|"));
+    }
+
     private async Task<List<string>> ExpectAsync(string expected)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));

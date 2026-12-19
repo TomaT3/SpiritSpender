@@ -78,8 +78,8 @@ public class SpiritSpenderApp : WebApplicationFactory<Program>
     }
 
     /// <summary>
-    /// The emergency stop reports its state once after the debounce time, which resets the axes to "not ready".
-    /// The simulated reference drive can be faster than that, so get the report out of the way first.
+    /// The emergency stop reports its state once after the debounce time. Get that out of the way first,
+    /// and shorten the debounce time for the rest of the test.
     /// </summary>
     private async Task WaitForInitialEmergencyStopStateAsync()
     {
@@ -87,6 +87,20 @@ public class SpiritSpenderApp : WebApplicationFactory<Program>
         EmergencyStop.EmergencyStopPressedChanged += _ => reported.TrySetResult();
         EmergencyStop.SetDebounceTime(1);
         await reported.Task.WaitAsync(TimeSpan.FromSeconds(5));
+    }
+
+    public async Task SetEmergencyStopAsync(bool isPressed)
+    {
+        var reported = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnChanged(bool value)
+        {
+            if (value == isPressed) reported.TrySetResult();
+        }
+
+        EmergencyStop.EmergencyStopPressedChanged += OnChanged;
+        EmergencyStop.SetEmergencyStop(isPressed);
+        await reported.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        EmergencyStop.EmergencyStopPressedChanged -= OnChanged;
     }
 
     public Task WaitForStatusAsync(Status expected) => WaitForStatusAsync(Automatic, expected);

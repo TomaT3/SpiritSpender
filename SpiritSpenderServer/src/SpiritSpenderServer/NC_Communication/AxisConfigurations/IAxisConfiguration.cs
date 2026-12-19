@@ -7,4 +7,5 @@ public interface IAxisConfiguration
     string AxisName { get; }
     Acceleration Acceleration { get; set; }
     Speed MaxSpeed { get; set; }
+    Length StepSize { get; }
 }

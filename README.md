@@ -42,6 +42,11 @@ tbd
     - Setup: setup hardware / change settings
     - Automatic: tell how much to fill in each glas and start filling process
 
+## Emergency stop
+The emergency stop cuts off the stepper motors in hardware. The server also stops the dispenser motor and sends a soft reset to FluidNC.
+While it is pressed, no commands are sent to FluidNC. After an emergency stop, an alarm or a movement that timed out, the axis position
+is unreliable, so moving and pouring are only possible again after a new reference drive. The same applies after a restart of the server.
+
 ## Development without hardware
 Tests run completely without hardware and without a database. They need the .NET 10 SDK:
 ```

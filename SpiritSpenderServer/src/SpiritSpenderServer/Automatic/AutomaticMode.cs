@@ -65,8 +65,8 @@ public class AutomaticMode : IAutomaticMode
     {
         const int BOTTLE_CHANGE_POSITION = 6;
         var bottleChangePosition = await _shotGlassPositionSettingRepository.GetSettingAsync(BOTTLE_CHANGE_POSITION);
-        await DriveToPositionAsync(bottleChangePosition?.Position);
-        await _spiritDispenserControl.GoToBottleChangePosition();
+        if (await DriveToPositionAsync(bottleChangePosition?.Position))
+            await _spiritDispenserControl.GoToBottleChangePosition();
     }
 
     public async Task ReleaseTheSpiritAsync()
@@ -78,39 +78,40 @@ public class AutomaticMode : IAutomaticMode
 
         _currentStatus.OnNext(Status.Running);
 
-        var positionSettings = await _shotGlassPositionSettingRepository.GetAllSettingsAsync();
-        var positionsWithGlasses = positionSettings.Where(p => p.Quantity != Quantity.Empty).ToList();
-        var optimizedRoute = GetOptimizedRoute(positionsWithGlasses);
-
-        foreach (var position in optimizedRoute)
+        try
         {
-            var positionSetting = positionsWithGlasses.First(p => p.Position == position);
-            if (_emergencyStop.EmergencyStopPressed)
-            {
-                break;
-            }
+            var positionSettings = await _shotGlassPositionSettingRepository.GetAllSettingsAsync();
+            var positionsWithGlasses = positionSettings.Where(p => p.Quantity != Quantity.Empty).ToList();
 
-            switch (positionSetting.Quantity)
+            foreach (var position in GetOptimizedRoute(positionsWithGlasses))
             {
-                case Quantity.OneShot:
-                    await DriveToPositionAsync(positionSetting.Position);
-                    await _spiritDispenserControl.FillGlas();
-                    OneShotPoured?.Invoke();
-                    break;
-                case Quantity.DoubleShot:
-                    await DriveToPositionAsync(positionSetting.Position);
-                    await _spiritDispenserControl.FillGlas();
-                    OneShotPoured?.Invoke();
-                    await _spiritDispenserControl.FillGlas();
-                    OneShotPoured?.Invoke();
-                    break;
-                case Quantity.Empty:
-                    // do nothing
+                var positionSetting = positionsWithGlasses.First(p => p.Position == position);
+                if (!await FillPositionAsync(positionSetting))
                     break;
             }
         }
+        finally
+        {
+            CalculateStatuts(true);
+        }
+    }
 
-        CalculateStatuts(true);
+    /// <summary>Returns false if it was aborted, the remaining glasses must not be filled then.</summary>
+    private async Task<bool> FillPositionAsync(ShotGlassPositionSetting positionSetting)
+    {
+        if (!await DriveToPositionAsync(positionSetting.Position))
+            return false;
+
+        var shots = positionSetting.Quantity == Quantity.DoubleShot ? 2 : 1;
+        for (var shot = 0; shot < shots; shot++)
+        {
+            if (!await _spiritDispenserControl.FillGlas())
+                return false;
+
+            OneShotPoured?.Invoke();
+        }
+
+        return true;
     }
 
     private List<Position> GetOptimizedRoute(List<ShotGlassPositionSetting> positionSettings)
@@ -122,18 +123,16 @@ public class AutomaticMode : IAutomaticMode
         return optimizedRoute;
     }
 
-    public async Task DriveToPositionAsync(Position? position)
+    public async Task<bool> DriveToPositionAsync(Position? position)
     {
-        if (position != null)
-        {
-            var driveTask = Task.Run(() => _ncCommunication.DriveTo(new AxisPosition[]
-            {
-                new AxisPosition(_xAxisConfiguration.AxisName, position.X),
-                new AxisPosition(_yAxisConfiguration.AxisName, position.Y),
-            }));
+        if (position == null)
+            return false;
 
-            await driveTask.ConfigureAwait(false);
-        }
+        return await Task.Run(() => _ncCommunication.DriveTo(new AxisPosition[]
+        {
+            new AxisPosition(_xAxisConfiguration.AxisName, position.X),
+            new AxisPosition(_yAxisConfiguration.AxisName, position.Y),
+        })).ConfigureAwait(false);
     }
 
     private void CalculateStatuts(bool resetState = false)
