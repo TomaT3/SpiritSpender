@@ -1,12 +1,13 @@
 <mat-toolbar color="primary">
   <nav mat-tab-nav-bar [tabPanel]="tabPanel" [backgroundColor]="'primary'">
-    <a mat-tab-link
-       *ngFor="let link of navLinks"
-       [routerLink]="link.path"
-       routerLinkActive #rla="routerLinkActive"
-       [active]="rla.isActive">
-      {{link.label}}
-    </a>
+    @for (link of navLinks; track link) {
+      <a mat-tab-link
+        [routerLink]="link.path"
+        routerLinkActive #rla="routerLinkActive"
+        [active]="rla.isActive">
+        {{link.label}}
+      </a>
+    }
   </nav>
   <span class="spacer"></span>
   <button mat-flat-button (click)="openReleaseNotesDialog()">{{versionString}}</button>
