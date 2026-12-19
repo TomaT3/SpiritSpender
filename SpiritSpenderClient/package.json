@@ -20,7 +20,7 @@
     "@angular/platform-browser": "^14.2.12",
     "@angular/platform-browser-dynamic": "^14.2.12",
     "@angular/router": "^14.2.12",
-    "@microsoft/signalr": "^5.0.6",
+    "@microsoft/signalr": "^11.0.0",
     "ngx-autosize-input": "^14.1.0",
     "rxjs": "^6.5.5",
     "tslib": "^2.0.0",
