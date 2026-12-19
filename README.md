@@ -22,6 +22,7 @@ The SpiritSpender can fill up to 12 shot glasses (single or double shot). Any bo
 ## Hardware
 Main components:
 - RaspberryPi 4
+- ESP32 with [FluidNC](https://github.com/bdring/FluidNC) (controls the axes, connected via serial port)
 - 2 stepper controller (TB6600)
 - 2 stepper Motors (NEMA 17 2.0A)
 - Linear Motor
@@ -35,7 +36,7 @@ tbd
 - MongoDb
   - used to store settings
 - ASP .NET Core Server (GPIO control/logic)
-  - controlles the hardware via GPIOs in-/output
+  - controlles the hardware via GPIOs in-/output and the axes via G-code to the ESP32
   - offfers a web api for client
 - Nginx Webserver (AngularApp for UI)
   - AngularApp to control the spirit spender from e.g. mobile phone with two main tasks:

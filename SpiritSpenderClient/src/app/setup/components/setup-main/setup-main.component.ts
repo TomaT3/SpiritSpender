@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { Observable } from 'rxjs';
 
 
 @Component({
@@ -8,8 +7,6 @@ import { Observable } from 'rxjs';
   styleUrls: ['./setup-main.component.scss']
 })
 export class SetupMainComponent implements OnInit {
-  public drives: string[];
-
   constructor() { }
 
   async ngOnInit(): Promise<void> {

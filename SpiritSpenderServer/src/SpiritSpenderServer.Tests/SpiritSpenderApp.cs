@@ -40,7 +40,6 @@ public class SpiritSpenderApp : WebApplicationFactory<Program>
         builder.ConfigureAppConfiguration(config => config.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["CommonServerSettings:UseSimulation"] = "true",
-            ["IoBroker:Enabled"] = "false",
         }));
         builder.ConfigureTestServices(services =>
         {
