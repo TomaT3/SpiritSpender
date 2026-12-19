@@ -196,7 +196,7 @@
 
         private bool IsPositionReached(AxisPosition? axisPosition, Length destinationPosition)
         {
-            if ((axisPosition != null && axisPosition.Position == destinationPosition)
+            if ((axisPosition != null && axisPosition.Position.Millimeters == destinationPosition.Millimeters)
                 || axisPosition == null)
             {
                 return true;

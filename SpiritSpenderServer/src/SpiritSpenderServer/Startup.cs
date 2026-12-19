@@ -1,8 +1,9 @@
 namespace SpiritSpenderServer;
 
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using NC_Communication;
 using NC_Communication.AxisConfigurations;
+using SpiritSpenderServer.API.Json;
 using SpiritSpenderServer.API.SignalR.Hubs;
 using SpiritSpenderServer.Automatic;
 using SpiritSpenderServer.Config;
@@ -20,7 +21,6 @@ using SpiritSpenderServer.Persistence.Positions;
 using SpiritSpenderServer.Persistence.SpiritDispenserSettings;
 using SpiritSpenderServer.Persistence.StatusLampSettings;
 using SpiritSpenderServer.Simulation;
-using UnitsNet.Serialization.JsonNet;
 
 public class Startup
 {
@@ -40,8 +40,8 @@ public class Startup
     {
         services.MapSettings(Configuration);
 
-        services.AddSignalR().AddNewtonsoftJsonProtocol(action => action.PayloadSerializerSettings.Converters.Add(new UnitsNetJsonConverter()));
-        services.AddControllers().AddNewtonsoftJson(action => action.SerializerSettings.Converters.Add(new UnitsNetJsonConverter()));
+        services.AddSignalR().AddNewtonsoftJsonProtocol(action => action.PayloadSerializerSettings.Converters.Add(new QuantityJsonConverter()));
+        services.AddControllers().AddNewtonsoftJson(action => action.SerializerSettings.Converters.Add(new QuantityJsonConverter()));
 
         services.AddSingleton<SpiritSpenderDatabase>();
         services.AddSingleton<ISpiritDispenserSettingRepository, SpiritDispenserSettingRepository>();

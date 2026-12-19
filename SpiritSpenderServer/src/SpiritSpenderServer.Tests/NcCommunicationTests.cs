@@ -42,6 +42,18 @@ public class NcCommunicationTests
     }
 
     [Fact]
+    public async Task Recognizes_the_target_in_another_unit()
+    {
+        _serial.Receive("<Idle|MPos:80.000,20.000,0.000|FS:0,0>\r");
+
+        await Task.Run(() => _nc.DriveTo(new[]
+        {
+            new AxisPosition("X", Length.FromCentimeters(8)),
+            new AxisPosition("Y", Length.FromCentimeters(2)),
+        })).WaitAsync(TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
     public void Uses_a_decimal_point_on_a_german_system()
     {
         var culture = CultureInfo.CurrentCulture;

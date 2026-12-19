@@ -43,7 +43,7 @@ tbd
     - Automatic: tell how much to fill in each glas and start filling process
 
 ## Development without hardware
-Tests run completely without hardware and without a database. They need the .NET 7 runtime; with only a newer one installed, set `DOTNET_ROLL_FORWARD=Major`:
+Tests run completely without hardware and without a database. They need the .NET 10 SDK:
 ```
 cd SpiritSpenderServer/src
 dotnet test SpiritSpenderServer.Tests

@@ -1,8 +1,10 @@
-FROM mcr.microsoft.com/dotnet/aspnet:7.0.2-bullseye-slim-arm64v8 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-arm64v8 AS base
 WORKDIR /app
-EXPOSE 5000
+# The ASP.NET images listen on 8080 by default, the containers are started with -p 5000:80
+ENV ASPNETCORE_HTTP_PORTS=80
+EXPOSE 80
 
-FROM mcr.microsoft.com/dotnet/sdk:7.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG versionString
 WORKDIR /src
 COPY . .
