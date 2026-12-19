@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from  '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from  '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { SetupRoutingModule } from './setup-routing.module';
@@ -22,18 +22,12 @@ import { StatusLampActionsComponent } from './components/setup-main/status-lamp/
 import { NcCommunicationComponent } from './components/setup-main/nc-communication/nc-communication.component';
 
 
-@NgModule({
-  declarations: [SetupMainComponent, SpiritDispenserComponent, SpiritDispenserSettingsComponent, SpiritDispenserActionsComponent, PositionsComponent, PositionSettingsComponent, PositionSettingComponent, StatusLampComponent, StatusLampSettingsComponent, StatusLampActionsComponent, NcCommunicationComponent],
-  imports: [
-    CommonModule,
-    SetupRoutingModule,
-    FormsModule,
-    MatTabsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    HttpClientModule,
-    SharedModule,
-  ],
-})
+@NgModule({ declarations: [SetupMainComponent, SpiritDispenserComponent, SpiritDispenserSettingsComponent, SpiritDispenserActionsComponent, PositionsComponent, PositionSettingsComponent, PositionSettingComponent, StatusLampComponent, StatusLampSettingsComponent, StatusLampActionsComponent, NcCommunicationComponent], imports: [CommonModule,
+        SetupRoutingModule,
+        FormsModule,
+        MatTabsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatButtonModule,
+        SharedModule], providers: [provideHttpClient(withInterceptorsFromDi())] })
 export class SetupModule { }

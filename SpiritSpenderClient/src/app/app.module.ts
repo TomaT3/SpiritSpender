@@ -12,16 +12,14 @@ import { SetupModule } from './setup/setup.module';
 import { MatIconModule } from "@angular/material/icon";
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule } from '@angular/material/dialog';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { ReleaseNotesDialogComponent } from './dialogs/release-notes-dialog/release-notes-dialog.component';
 
-@NgModule({
-    declarations: [
+@NgModule({ declarations: [
         AppComponent,
         ReleaseNotesDialogComponent
     ],
-    imports: [
-        BrowserModule,
+    bootstrap: [AppComponent], imports: [BrowserModule,
         AppRoutingModule,
         BrowserAnimationsModule,
         AutomaticModule,
@@ -29,12 +27,7 @@ import { ReleaseNotesDialogComponent } from './dialogs/release-notes-dialog/rele
         MatTabsModule,
         MatToolbarModule,
         SetupModule,
-        HttpClientModule,
         MatIconModule,
         MatButtonModule,
-        MatDialogModule
-    ],
-    providers: [],
-    bootstrap: [AppComponent]
-})
+        MatDialogModule], providers: [provideHttpClient(withInterceptorsFromDi())] })
 export class AppModule { }
