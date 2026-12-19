@@ -1,36 +1,35 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Subscription } from 'rxjs';
-import { NcCommunicationApiService } from 'src/app/shared/services/nc-communication-api.service';
-import { NcCommunicationSignalRService } from 'src/app/shared/services/signal-r/nc-communication-signal-r.service';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { NcCommunicationApiService } from '../../../../shared/services/nc-communication-api.service';
+import { NcCommunicationSignalRService } from '../../../../shared/services/signal-r/nc-communication-signal-r.service';
 
 @Component({
   selector: 'app-nc-communication',
+  imports: [MatButtonModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule],
   templateUrl: './nc-communication.component.html',
-  styleUrls: ['./nc-communication.component.scss']
+  styleUrl: './nc-communication.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class NcCommunicationComponent implements OnInit, OnDestroy {
+export class NcCommunicationComponent {
+  private readonly ncCommunicationApiService = inject(NcCommunicationApiService);
 
-  ncCommand: string = '';
-  ncMessages: string ='';
-  private messageSubscription?: Subscription;
-  
-  constructor(private ncCommunicationApiService: NcCommunicationApiService, private ncCommunicationSignalRService: NcCommunicationSignalRService) { }
+  protected readonly ncCommand = new FormControl('', { nonNullable: true });
+  protected readonly ncMessages = signal('');
 
-  async ngOnInit(): Promise<void> {
-    this.messageSubscription = this.ncCommunicationSignalRService.messageReceived.subscribe((mesage: string) => this.messageReceivedHandler(mesage));
+  constructor() {
+    inject(NcCommunicationSignalRService).messageReceived
+      .pipe(takeUntilDestroyed())
+      .subscribe(message => this.ncMessages.update(messages => messages + message));
   }
 
-  ngOnDestroy(): void {
-    this.messageSubscription?.unsubscribe();
+  protected async sendNcCommand(event: Event): Promise<void> {
+    event.preventDefault();
+    const command = this.ncCommand.value;
+    this.ncCommand.reset();
+    await this.ncCommunicationApiService.sendNcCommand(command);
   }
-
-  public sendNcCommand(): void {
-    this.ncCommunicationApiService.sendNcCommand(this.ncCommand)
-    this.ncCommand = '';
-  }
-
-  private messageReceivedHandler(ncMessage: string): void {
-    this.ncMessages += ncMessage; // + "\r\n";
-  }
-
 }

@@ -1,32 +1,14 @@
-import { Component, OnInit } from '@angular/core';
-import { SpiritDispenserApiService } from 'src/app/setup/services/spirit-dispenser-api.service';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { SpiritDispenserApiService } from '../../../../services/spirit-dispenser-api.service';
 
 @Component({
   selector: 'app-spirit-dispenser-actions',
-  styleUrls: ['./spirit-dispenser-actions.component.scss'],
+  imports: [MatButtonModule],
   templateUrl: './spirit-dispenser-actions.component.html',
+  styleUrl: './spirit-dispenser-actions.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SpiritDispenserActionsComponent {
-
-  constructor(private spiritDispenserApi: SpiritDispenserApiService) { }
-
-  public async referenceDrive(): Promise<void> {
-    await this.spiritDispenserApi.referenceDrive();
-  }
-
-  public async goToBottleChangePosition(): Promise<void> {
-    await this.spiritDispenserApi.goToBottleChangePosition();
-  }
-
-  public async goToHomePosition(): Promise<void> {
-    await this.spiritDispenserApi.goToHomeposition();
-  }
-
-  public async goToReleasePosition(): Promise<void> {
-    await this.spiritDispenserApi.goToReleasePosition();
-  }
-
-  public async fillGlas(): Promise<void> {
-    await this.spiritDispenserApi.fillGlas();
-  }
+  protected readonly api = inject(SpiritDispenserApiService);
 }

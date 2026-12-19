@@ -1,35 +1,34 @@
-import { Component, OnInit } from '@angular/core';
-import { ShotGlassPositionsApiService } from 'src/app/shared/services/shot-glass-positions-api.service';
-import { PositionSettting } from 'src/app/shared/types/position-settings';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ShotGlassPositionsApiService } from '../../../shared/services/shot-glass-positions-api.service';
+import { PositionSettting, Quantity } from '../../../shared/types/position-settings';
+import { PositionQuantityComponent } from './position-quantity/position-quantity.component';
 
 @Component({
   selector: 'app-automatic-positions',
+  imports: [PositionQuantityComponent],
   templateUrl: './automatic-positions.component.html',
-  styleUrls: ['./automatic-positions.component.scss']
+  styleUrl: './automatic-positions.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AutomaticPositionsComponent implements OnInit {
+  private readonly positionsApiService = inject(ShotGlassPositionsApiService);
 
-  public positionSettings: PositionSettting[]
-  
-  constructor(private positionsApiService: ShotGlassPositionsApiService) { }
-  
+  protected readonly positionSettings = signal<PositionSettting[] | undefined>(undefined);
+
   async ngOnInit(): Promise<void> {
-    try{
-      await this.getPositionSettings();
+    try {
+      this.positionSettings.set(await this.positionsApiService.getPositionSettings());
     } catch (error) {
       console.error(error);
     }
   }
 
-  public isPositionLocked(positionNumber: number): boolean {
-    return false;
-  }
-  
   public async clearPositions(): Promise<void> {
-    this.positionSettings = await this.positionsApiService.clearPositions();
+    this.positionSettings.set(await this.positionsApiService.clearPositions());
   }
 
-  private async getPositionSettings(): Promise<void> {
-    this.positionSettings = await this.positionsApiService.getPositionSettings();
-  } 
+  protected setQuantity(positionNumber: number, quantity: Quantity): void {
+    this.positionSettings.update(settings =>
+      settings?.map(setting => setting.number === positionNumber ? { ...setting, quantity } : setting));
+  }
 }

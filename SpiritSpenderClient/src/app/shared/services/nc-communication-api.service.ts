@@ -1,20 +1,19 @@
-import { Injectable } from '@angular/core';
-import { environment } from 'src/environments/environment';
 import { HttpClient } from '@angular/common/http';
-import { INcCommand, NcCommand } from '../types/nc-command';
+import { inject, Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { NcCommand } from '../types/nc-command';
 
-const API_URL = environment.webApiBaseUrl + 'NcCommunication'
+const API_URL = environment.webApiBaseUrl + 'NcCommunication';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NcCommunicationApiService {
+  private readonly http = inject(HttpClient);
 
-  constructor(private http: HttpClient) { }
-
-  public async sendNcCommand(ncCommandString: string): Promise<void> {
-    const url = `${API_URL}/send-command`;
-    const ncCommand = new NcCommand(ncCommandString);
-    const retVal = await this.http.post<INcCommand>(url, ncCommand).toPromise();
+  public async sendNcCommand(command: string): Promise<void> {
+    const ncCommand: NcCommand = { command };
+    await firstValueFrom(this.http.post(`${API_URL}/send-command`, ncCommand));
   }
 }

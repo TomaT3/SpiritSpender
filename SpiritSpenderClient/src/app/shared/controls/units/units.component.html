@@ -1,5 +1,8 @@
-<mat-form-field appearance="outline" style="margin: 2px;">
-    <mat-label>{{title}}</mat-label>
-    <input autoSizeInput [setParentWidth]="this.autoSizeWidthToInput" [extraWidth]="10" matInput  [value]="getValue() | number: '1.2-2'" (change)="valueChanged($event)" [disabled]="!editable">
-    <div class="mat-form-field-appearance-outline mat-form-field-suffix" matSuffix [style.opacity]="opacity">{{getUnit() | unitToString}}</div>
+<mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
+  <mat-label>{{title()}}</mat-label>
+  <input matInput inputmode="decimal"
+         [value]="text()"
+         [disabled]="!editable()"
+         (change)="valueChanged($event)">
+  <span matTextSuffix>{{unitsParameter()?.Unit | unitToString}}</span>
 </mat-form-field>

@@ -1,19 +1,14 @@
-<div class="container">
-    <ng-container [ngSwitch]="this.quantity">
-        <button *ngSwitchCase="0" mat-icon-button class="large" [disabled]="this.disabled">
-            <mat-icon svgIcon="emptyPositionIcon"></mat-icon>
-        </button>
-        <button *ngSwitchCase="1" mat-icon-button class="large" color="primary">
-            <mat-icon svgIcon="oneShotIcon"></mat-icon>
-        </button>
-        <div *ngSwitchCase="2">
-            <button mat-icon-button class="large" color="warn">
-                <mat-icon svgIcon="oneShotIcon"></mat-icon>
-            </button>
-
-            <button mat-icon-button class="large" color="warn">
-                <mat-icon svgIcon="oneShotIcon"></mat-icon>
-            </button>
-        </div>
-    </ng-container>
-</div>
+<button type="button" [attr.aria-label]="label()" (click)="changeQuantity()">
+  @switch (quantity()) {
+    @case (Quantity.empty) {
+      <mat-icon svgIcon="emptyPositionIcon"></mat-icon>
+    }
+    @case (Quantity.oneShot) {
+      <mat-icon svgIcon="oneShotIcon" color="primary"></mat-icon>
+    }
+    @case (Quantity.doubleShot) {
+      <mat-icon svgIcon="oneShotIcon" color="warn"></mat-icon>
+      <mat-icon svgIcon="oneShotIcon" color="warn"></mat-icon>
+    }
+  }
+</button>

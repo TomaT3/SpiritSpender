@@ -1,6 +1,11 @@
-<div class="position-grid-container" *ngIf="this.positionSettings; else loading">
-    <ng-container *ngFor="let positionSetting of this.positionSettings">
-        <app-position-quantity class="item" [positionNumber]="positionSetting.number" [disabled]="this.isPositionLocked(positionSetting.number)" [quantity]="positionSetting.quantity"></app-position-quantity>
-    </ng-container>
-</div>
-<ng-template #loading>loading server data...</ng-template>
+@if (positionSettings(); as settings) {
+  <div class="position-grid-container">
+    @for (setting of settings; track setting.number) {
+      <app-position-quantity [positionNumber]="setting.number"
+                             [quantity]="setting.quantity"
+                             (quantityChange)="setQuantity(setting.number, $event)"></app-position-quantity>
+    }
+  </div>
+} @else {
+  loading server data...
+}

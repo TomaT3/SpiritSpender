@@ -1,5 +1,10 @@
-/* Solid border */
-hr.solid {
-    border-top: 3px solid #bbb;
-    margin-bottom: 5px;
-  }
+hr {
+  border: 0;
+  border-top: 3px solid #bbb;
+  margin: 16px 0;
+}
+
+img {
+  width: 100%;
+  height: auto;
+}

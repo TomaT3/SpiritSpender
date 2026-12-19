@@ -1,18 +1,6 @@
-// This file can be replaced during build by using the `fileReplacements` array.
-// `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
-// The list of file replacements can be found in `angular.json`.
+// Replaced by environment.prod.ts in the production build, see fileReplacements in angular.json.
 
 export const environment = {
-  production: false,
-  webApiBaseUrl: "http://localhost:5000/api/",
-  signalRBaseUrl: "http://localhost:5000/signal-r/"
+  webApiBaseUrl: 'http://localhost:5000/api/',
+  signalRBaseUrl: 'http://localhost:5000/signal-r/'
 };
-
-/*
- * For easier debugging in development mode, you can import the following file
- * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
- *
- * This import should be commented out in production mode because it will have a negative impact
- * on performance if an error is thrown.
- */
-// import 'zone.js/plugins/zone-error';  // Included with Angular CLI.

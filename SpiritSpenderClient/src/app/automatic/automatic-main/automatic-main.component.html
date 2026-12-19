@@ -1,14 +1,10 @@
 <div class="container">
-    <div class="horitontal-container">
-        <app-units [title]="'X'" [autoSizeWidthToInput]="true" [unitsParameter]="currentPosition?.x" [editable]="false"></app-units>
-        <app-units [title]="'Y'" [autoSizeWidthToInput]="true" [unitsParameter]="currentPosition?.y" [editable]="false"></app-units>
-      </div>
-    <app-automatic-positions></app-automatic-positions>
-    <div class="item">
-        <button [style.font-size]="'x-large'" mat-raised-button color="warn" (click)="this.releaseTheSpirit()">--&gt; Release the spirit ! &lt;--</button>
-    </div>
-    <app-automatic-actions class="item"></app-automatic-actions>
-    <div class="item">
-        <button [style.font-size]="'x-large'" mat-raised-button color="primary" (click)="this.clearSpiritPositions()">Clear spirit positions</button>
-    </div>
+  <div class="axis-positions">
+    <app-units title="X" [unitsParameter]="currentPosition()?.x" [editable]="false"></app-units>
+    <app-units title="Y" [unitsParameter]="currentPosition()?.y" [editable]="false"></app-units>
+  </div>
+  <app-automatic-positions></app-automatic-positions>
+  <button mat-raised-button class="item large" color="warn" (click)="releaseTheSpirit()">--&gt; Release the spirit ! &lt;--</button>
+  <app-automatic-actions class="item"></app-automatic-actions>
+  <button mat-raised-button class="item large" color="primary" (click)="clearSpiritPositions()">Clear spirit positions</button>
 </div>

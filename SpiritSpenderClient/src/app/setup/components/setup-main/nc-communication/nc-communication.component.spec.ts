@@ -1,46 +1,44 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
-import { Subject } from 'rxjs';
-import { NcCommunicationApiService } from 'src/app/shared/services/nc-communication-api.service';
-import { NcCommunicationSignalRService } from 'src/app/shared/services/signal-r/nc-communication-signal-r.service';
-
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeHub, findButton, inputs, settle } from '../../../../../testing/test-helpers';
 import { NcCommunicationComponent } from './nc-communication.component';
 
 describe('NcCommunicationComponent', () => {
   let fixture: ComponentFixture<NcCommunicationComponent>;
-  let messageReceived: Subject<string>;
+  let http: HttpTestingController;
+  let sendFromServer: (method: string, data: unknown) => void;
 
-  beforeEach(async () => {
-    messageReceived = new Subject<string>();
-    await TestBed.configureTestingModule({
-      imports: [ FormsModule ],
-      declarations: [ NcCommunicationComponent ],
-      providers: [
-        { provide: NcCommunicationApiService, useValue: {} },
-        { provide: NcCommunicationSignalRService, useValue: { messageReceived } }
-      ],
-      schemas: [ NO_ERRORS_SCHEMA ]
-    })
-    .compileComponents();
-
+  beforeEach(() => {
+    sendFromServer = fakeHub();
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(NcCommunicationComponent);
     fixture.detectChanges();
   });
 
-  it('shows each message in its own line', () => {
-    messageReceived.next('ok\r');
-    messageReceived.next('error:20\r');
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector('textarea').value).toBe('ok\nerror:20\n');
+  afterEach(() => {
+    http.verify();
+    vi.restoreAllMocks();
   });
 
-  it('stops listening when the page is left', () => {
-    expect(messageReceived.observers.length).toBe(1);
+  it('shows each message in its own line, even when they arrive together', async () => {
+    sendFromServer('MessageReceived', 'ok\r');
+    sendFromServer('MessageReceived', 'error:20\r');
+    await settle(fixture);
 
-    fixture.destroy();
+    expect((fixture.nativeElement as HTMLElement).querySelector('textarea')?.value).toBe('ok\nerror:20\n');
+  });
 
-    expect(messageReceived.observers.length).toBe(0);
+  it('sends the command and empties the field', () => {
+    const input = inputs(fixture)[0];
+    input.value = '$H';
+    input.dispatchEvent(new Event('input'));
+    findButton(fixture, 'Send').click();
+
+    const request = http.expectOne({ method: 'POST', url: 'http://localhost:5000/api/NcCommunication/send-command' });
+    expect(request.request.body).toEqual({ command: '$H' });
+    expect(input.value).toBe('');
   });
 });

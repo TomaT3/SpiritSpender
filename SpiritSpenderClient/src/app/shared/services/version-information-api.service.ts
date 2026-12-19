@@ -1,20 +1,18 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { environment } from 'src/environments/environment';
+import { inject, Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { VersionInformation } from '../types/versioin-information';
 
-const API_URL = environment.webApiBaseUrl + 'VersionInformation'
+const API_URL = environment.webApiBaseUrl + 'VersionInformation';
 
 @Injectable({
   providedIn: 'root'
 })
 export class VersionInformationApiService {
-
-  constructor(private http: HttpClient) { }
+  private readonly http = inject(HttpClient);
 
   public async getVersionInformation(): Promise<VersionInformation> {
-    const url = `${API_URL}`;
-    const version = await this.http.get<VersionInformation>(url).toPromise();
-    return version;
+    return await firstValueFrom(this.http.get<VersionInformation>(API_URL));
   }
 }

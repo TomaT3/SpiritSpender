@@ -1,25 +1,17 @@
-.container {
-    display: flex;
-    flex-direction: column;
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 10px;
 }
 
-.horitontal-container {
-    display: flex;
-    flex-direction: row;
-}
+.command {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 
-.margin {
-    margin: 10px;
-}
-
-.max-width {
-    width: 100%;
-}
-
-.max-height {
-    height: 100%;
-}
-
-mat-form-field {
-    width: 95%; 
+  mat-form-field {
+    flex: 1;
+    min-width: 0;
+  }
 }

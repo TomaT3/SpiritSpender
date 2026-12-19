@@ -1,17 +1,16 @@
-import { Component, Inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { NgOptimizedImage } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { ReleaseNotesDialogData } from './release-notes-dialog-data';
 
 @Component({
   selector: 'app-release-notes-dialog',
+  imports: [MatButtonModule, MatDialogModule, NgOptimizedImage],
   templateUrl: './release-notes-dialog.component.html',
-  styleUrls: ['./release-notes-dialog.component.scss']
+  styleUrl: './release-notes-dialog.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ReleaseNotesDialogComponent implements OnInit {
-
-  constructor(@Inject(MAT_DIALOG_DATA) public dialogData: ReleaseNotesDialogData) { }
-
-  ngOnInit(): void {
-  }
-
+export class ReleaseNotesDialogComponent {
+  protected readonly dialogData = inject<ReleaseNotesDialogData>(MAT_DIALOG_DATA);
 }

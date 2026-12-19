@@ -1,9 +1,10 @@
-FROM node:18.12.1 AS build
+FROM node:24-alpine AS build
 WORKDIR /usr/src/app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM nginx:1.23.3-alpine AS prod
-COPY --from=build /usr/src/app/dist/SpiritSpenderClient /usr/share/nginx/html
+FROM nginx:1.30-alpine AS prod
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /usr/src/app/dist/SpiritSpenderClient/browser /usr/share/nginx/html

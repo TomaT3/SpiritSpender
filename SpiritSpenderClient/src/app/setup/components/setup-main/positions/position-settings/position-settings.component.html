@@ -1,7 +1,5 @@
-<div class="container" *ngIf="this.positionSettings; else loading">
-    <ng-container *ngFor="let positionSetting of this.positionSettings">
-        <app-position-setting class="item" [positionNumber]="positionSetting.number" [position]="positionSetting.position"></app-position-setting>
-        <div *ngIf="positionSetting.number%4 === 0"  class="break"></div>
-    </ng-container>
-</div>
-<ng-template #loading>loading server data...</ng-template>
+@for (setting of positionSettings(); track setting.number) {
+  <app-position-setting [positionNumber]="setting.number" [initialPosition]="setting.position"></app-position-setting>
+} @empty {
+  loading server data...
+}

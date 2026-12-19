@@ -1,22 +1,12 @@
-.container{
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: baseline;
+:host {
+  display: flex;
+  gap: 10px;
 }
 
-.firstitem{
-    padding-top: 10px;
+.rotate-180-scale {
+  transform: rotate(180deg) scale(1.5);
 }
 
-.flexitem{
-    padding-left: 10px;
-}
-
-.rotate-180-scale{
-    transform: rotate(180deg) scale(1.5);
-}
-
-.scale{
-    transform: scale(1.5);
+.scale {
+  transform: scale(1.5);
 }

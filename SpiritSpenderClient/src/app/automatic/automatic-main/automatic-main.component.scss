@@ -1,24 +1,25 @@
 .container {
-    display: flex;
-    flex-direction: column;
-    //justify-content: center;
-    //align-items: center;
-    //align-content:center;
+  display: flex;
+  flex-direction: column;
 }
 
-.horitontal-container {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-end;
-    align-items: center;
-}
-
-.axis-position {
-    margin: 10px;
-    width: 85px;
+.axis-positions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
 }
 
 .item {
-    align-self: center;
-    margin: 10px
+  align-self: center;
+  margin: 10px;
+}
+
+.large {
+  font-size: x-large;
+}
+
+app-units {
+  width: 130px;
 }

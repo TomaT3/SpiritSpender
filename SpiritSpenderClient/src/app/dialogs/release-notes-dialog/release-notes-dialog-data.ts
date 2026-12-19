@@ -1,3 +1,3 @@
 export interface ReleaseNotesDialogData {
-    releaseNotesUrl: string;
-  }
+  releaseNotesUrl?: string;
+}

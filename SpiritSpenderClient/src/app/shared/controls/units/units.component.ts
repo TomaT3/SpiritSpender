@@ -1,59 +1,34 @@
-import { Component, OnInit, Input, Output, EventEmitter, NgZone, ViewChild, ElementRef, ViewEncapsulation  } from '@angular/core';
-import { UnitsType } from 'src/app/shared/types/units-type';
-import { CdkTextareaAutosize } from '@angular/cdk/text-field';
-import {take} from 'rxjs/operators';
+import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { UnitToStringPipe } from '../../pipes/unit-to-string.pipe';
+import { UnitsType } from '../../types/units-type';
 
 @Component({
   selector: 'app-units',
+  imports: [MatFormFieldModule, MatInputModule, UnitToStringPipe],
   templateUrl: './units.component.html',
-  styleUrls: ['./units.component.scss'],
-  encapsulation: ViewEncapsulation.None
+  styleUrl: './units.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class UnitsComponent implements OnInit {
-  @Input() title: string;
-  @Input() autoSizeWidthToInput: boolean = false;
-  @Input() get unitsParameter(): UnitsType{
-    return this._unitsParameter;
+export class UnitsComponent {
+  readonly title = input.required<string>();
+  readonly editable = input.required<boolean>();
+  readonly unitsParameter = model<UnitsType>();
+
+  protected readonly text = computed(() => this.unitsParameter()?.Value.toFixed(2) ?? '');
+
+  protected valueChanged(event: Event): void {
+    const inputElement = event.target as HTMLInputElement;
+    const entered = inputElement.value.trim().replace(',', '.');
+    const value = Number(entered);
+    const current = this.unitsParameter();
+
+    if (current && entered !== '' && Number.isFinite(value)) {
+      this.unitsParameter.set({ ...current, Value: value });
+    }
+
+    // Also replaces invalid input, the binding alone would not notice it
+    inputElement.value = this.text();
   }
-
-  set unitsParameter(value: UnitsType) {
-    this._unitsParameter = value;
-    this.unitsParameterChange.emit(this._unitsParameter);
-  }
-  @Input() editable: boolean;
-  @Output() unitsParameterChange = new EventEmitter<UnitsType>();
-  
-  private _unitsParameter?: UnitsType;
-
-  constructor() { }
-
-  ngOnInit(): void {
-  }
-
-  public get opacity(): number{
-    if(this.editable)
-      return 1;
-    else
-      return 0.5;
-  }
-
-  public valueChanged($event): void{
-    this.unitsParameter.Value = $event.target.value;
-    this.unitsParameter = this.unitsParameter;
-  }
-
-  public getValue(): number {
-    if(this.unitsParameter === undefined || this.unitsParameter === null)
-      return -1;
-    
-    return this.unitsParameter.Value
-  }
-
-  public getUnit() {
-    if(this.unitsParameter === undefined || this.unitsParameter === null)
-      return "";
-
-    return this.unitsParameter.Unit
-  }
-  
 }

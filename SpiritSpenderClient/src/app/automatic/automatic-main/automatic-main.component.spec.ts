@@ -1,49 +1,107 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { Subject } from 'rxjs';
-import { AxisSignalRService } from 'src/app/shared/services/signal-r/axis-signal-r.service';
-import { PositionDto } from 'src/app/shared/types/position-dto';
-import { AutomaticApiService } from '../services/automatic-api.service';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeHub, findButton, inputs, settle } from '../../../testing/test-helpers';
+import { PositionSettting, Quantity } from '../../shared/types/position-settings';
 import { AutomaticMainComponent } from './automatic-main.component';
+
+const API = 'http://localhost:5000/api';
+
+function positionSettings(quantities: Quantity[]): PositionSettting[] {
+  const zero = { Unit: 'LengthUnit.Millimeter', Value: 0 };
+  return quantities.map((quantity, index) => ({ number: index + 1, quantity, position: { x: zero, y: zero } }));
+}
 
 describe('AutomaticMainComponent', () => {
   let fixture: ComponentFixture<AutomaticMainComponent>;
-  let positionChanged: Subject<PositionDto>;
+  let http: HttpTestingController;
+  let sendFromServer: (method: string, data: unknown) => void;
+
+  const labels = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('app-position-quantity button'))
+    .map(button => button.getAttribute('aria-label'));
+  const tapGlass = (positionNumber: number) =>
+    (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('app-position-quantity button')[positionNumber - 1].click();
+  const confirmQuantity = async (positionNumber: number, sent: Quantity, stored: Quantity) => {
+    const url = `${API}/ShotGlassPositions/${positionNumber}/quantity`;
+    const request = http.expectOne({ method: 'PUT', url });
+    expect(request.request.body).toBe(sent);
+    request.flush(sent);
+    await settle(fixture);
+    http.expectOne({ method: 'GET', url }).flush(stored);
+    await settle(fixture);
+  };
 
   beforeEach(async () => {
-    positionChanged = new Subject<PositionDto>();
-    await TestBed.configureTestingModule({
-      declarations: [ AutomaticMainComponent ],
-      providers: [
-        { provide: AutomaticApiService, useValue: {} },
-        { provide: AxisSignalRService, useValue: { positionChanged } }
-      ],
-      schemas: [ NO_ERRORS_SCHEMA ]
-    })
-    .compileComponents();
-
+    sendFromServer = fakeHub();
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(AutomaticMainComponent);
     fixture.detectChanges();
+    http.expectOne(`${API}/ShotGlassPositions`).flush(positionSettings([Quantity.empty, Quantity.empty, Quantity.doubleShot]));
+    await settle(fixture);
   });
 
-  it('shows the position sent by the server', () => {
+  afterEach(() => {
+    http.verify();
+    vi.restoreAllMocks();
+  });
+
+  it('switches a glass from empty to single, double and back to empty', async () => {
+    expect(labels()).toEqual(['Position 1: empty', 'Position 2: empty', 'Position 3: double shot']);
+
+    tapGlass(2);
+    await settle(fixture);
+    expect(labels()[1]).toBe('Position 2: single shot');
+    await confirmQuantity(2, Quantity.oneShot, Quantity.oneShot);
+
+    tapGlass(2);
+    await confirmQuantity(2, Quantity.doubleShot, Quantity.doubleShot);
+    expect(labels()).toEqual(['Position 1: empty', 'Position 2: double shot', 'Position 3: double shot']);
+
+    tapGlass(2);
+    await confirmQuantity(2, Quantity.empty, Quantity.empty);
+    expect(labels()[1]).toBe('Position 2: empty');
+  });
+
+  it('shows the quantity stored on the server', async () => {
+    tapGlass(1);
+    await confirmQuantity(1, Quantity.oneShot, Quantity.empty);
+
+    expect(labels()[0]).toBe('Position 1: empty');
+  });
+
+  it('empties all glasses, also the ones changed since the page was opened', async () => {
+    tapGlass(1);
+    await confirmQuantity(1, Quantity.oneShot, Quantity.oneShot);
+
+    findButton(fixture, 'Clear spirit positions').click();
+    http.expectOne({ method: 'PUT', url: `${API}/ShotGlassPositions/clear` })
+      .flush(positionSettings([Quantity.empty, Quantity.empty, Quantity.empty]));
+    await settle(fixture);
+
+    expect(labels()).toEqual(['Position 1: empty', 'Position 2: empty', 'Position 3: empty']);
+  });
+
+  it('starts pouring', () => {
+    findButton(fixture, 'Release the spirit').click();
+
+    http.expectOne({ method: 'POST', url: `${API}/automatic/release-the-spirit` }).flush({});
+  });
+
+  it('shows the position sent by the server, also when the page is opened again', async () => {
+    const shown = () => inputs(fixture).map(input => input.value);
+    expect(shown()).toEqual(['', '']);
+
     // Same message as in SignalRTests.cs of the server
-    positionChanged.next(JSON.parse('{"x":{"Unit":"LengthUnit.Millimeter","Value":82.7},"y":{"Unit":"LengthUnit.Millimeter","Value":2.0}}'));
-    fixture.detectChanges();
-
-    const shown = fixture.debugElement.queryAll(By.css('app-units')).map(units => units.nativeElement.unitsParameter);
-    expect(shown).toEqual([
-      { Unit: 'LengthUnit.Millimeter', Value: 82.7 },
-      { Unit: 'LengthUnit.Millimeter', Value: 2 }
-    ]);
-  });
-
-  it('stops listening when the page is left', () => {
-    expect(positionChanged.observers.length).toBe(1);
+    sendFromServer('PositionChanged', JSON.parse('{"x":{"Unit":"LengthUnit.Millimeter","Value":82.7},"y":{"Unit":"LengthUnit.Millimeter","Value":2.0}}'));
+    await settle(fixture);
+    expect(shown()).toEqual(['82.70', '2.00']);
 
     fixture.destroy();
-
-    expect(positionChanged.observers.length).toBe(0);
+    fixture = TestBed.createComponent(AutomaticMainComponent);
+    fixture.detectChanges();
+    http.expectOne(`${API}/ShotGlassPositions`).flush([]);
+    expect(shown()).toEqual(['82.70', '2.00']);
   });
 });

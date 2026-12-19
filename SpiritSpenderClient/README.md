@@ -1,23 +1,12 @@
 # SpiritSpenderClient
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 9.1.0-rc.0.
+Angular app to control the SpiritSpender. How to start it together with the simulated server: [README](../README.md).
 
-## Development server
+| Command | Result |
+| --- | --- |
+| `npm start` | dev server on http://localhost:4200, uses the server on http://localhost:5000 |
+| `npm test` | unit tests with Vitest |
+| `npm run build` | build that uses the server on http://localhost:5000 |
+| `npm run build:prod` | build for the machine, uses the server on http://spiritspender:5000 |
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
-
-## Code scaffolding
-
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
-
-## Build
-
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+The addresses of the server are in `src/environments`.
