@@ -14,7 +14,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule } from '@angular/material/dialog';
 import { HttpClientModule } from '@angular/common/http';
 import { ReleaseNotesDialogComponent } from './dialogs/release-notes-dialog/release-notes-dialog.component';
-import {AutoSizeInputModule} from 'ngx-autosize-input';
 
 @NgModule({
     declarations: [
@@ -33,8 +32,7 @@ import {AutoSizeInputModule} from 'ngx-autosize-input';
         HttpClientModule,
         MatIconModule,
         MatButtonModule,
-        MatDialogModule,
-        AutoSizeInputModule
+        MatDialogModule
     ],
     providers: [],
     bootstrap: [AppComponent]
