@@ -32,12 +32,11 @@ Main components:
 tbd
 
 ## Technical Background
-3 Docker containers are running on the raspberry pi:
-- MongoDb
-  - used to store settings
+2 Docker containers are running on the raspberry pi:
 - ASP .NET Core Server (GPIO control/logic)
   - controlles the hardware via GPIOs in-/output and the axes via G-code to the ESP32
   - offfers a web api for client
+  - stores the settings in a SQLite file (`/app/data`, needs a volume to survive updates)
 - Nginx Webserver (AngularApp for UI)
   - AngularApp to control the spirit spender from e.g. mobile phone with two main tasks:
     - Setup: setup hardware / change settings
@@ -50,9 +49,20 @@ cd SpiritSpenderServer/src
 dotnet test SpiritSpenderServer.Tests
 ```
 
-To run the whole server in simulation mode (GPIOs and the ESP32 with FluidNC are simulated), start it together with MongoDB:
+To run the whole server in simulation mode (GPIOs and the ESP32 with FluidNC are simulated):
 ```
 cd SpiritSpenderServer/src
-docker compose up --build spiritspenderserver mongo
+docker compose up --build
 ```
 The API is then available at http://localhost:5000/swagger.
+
+## Moving from MongoDB to SQLite
+Versions up to v0.5.0-fluidnc.13 store the settings in MongoDB. Before the update, save them from the running old server:
+```
+tools/settings.sh save http://spiritspender:5000 settings-backup
+```
+Start the new server container with a volume for `/app/data`, then write them back:
+```
+tools/settings.sh restore http://spiritspender:5000 settings-backup
+```
+Keep the MongoDB container until the positions have been checked on the machine. The script also works as a backup later on.

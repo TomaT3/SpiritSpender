@@ -1,10 +1,8 @@
-﻿namespace SpiritSpenderServer.Persistence.SpiritDispenserSettings;
+namespace SpiritSpenderServer.Persistence.SpiritDispenserSettings;
 
 public interface ISpiritDispenserSettingRepository
 {
-    Task<IEnumerable<SpiritDispenserSetting>> GetAllSpiritDispenserSettings();
-    Task<SpiritDispenserSetting> GetSpiritDispenserSetting(string name);
+    Task<SpiritDispenserSetting?> GetSpiritDispenserSetting(string name);
     Task Create(SpiritDispenserSetting spiritDispenserSetting);
     Task<bool> Update(SpiritDispenserSetting spiritDispenserSetting);
-    Task<bool> Delete(string name);
 }

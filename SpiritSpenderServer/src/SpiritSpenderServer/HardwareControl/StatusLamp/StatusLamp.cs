@@ -40,7 +40,7 @@ public class StatusLamp : IStatusLamp
 
     public async Task InitAsync()
     {
-        StatusLampSetting = await _statusLampSettingRepository.GetStatusLampSetting(_name);
+        StatusLampSetting = (await _statusLampSettingRepository.GetStatusLampSetting(_name))!;
         if (StatusLampSetting == null)
         {
             StatusLampSetting = new StatusLampSetting
@@ -57,7 +57,7 @@ public class StatusLamp : IStatusLamp
     public async Task UpdateSettings(StatusLampSetting statusLampSetting)
     {
         await _statusLampSettingRepository.Update(statusLampSetting);
-        StatusLampSetting = await _statusLampSettingRepository.GetStatusLampSetting(_name);
+        StatusLampSetting = await _statusLampSettingRepository.GetStatusLampSetting(_name) ?? StatusLampSetting;
     }
 
     public void EnableStatusLamp()

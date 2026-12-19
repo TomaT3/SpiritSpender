@@ -65,7 +65,7 @@ public class AutomaticMode : IAutomaticMode
     {
         const int BOTTLE_CHANGE_POSITION = 6;
         var bottleChangePosition = await _shotGlassPositionSettingRepository.GetSettingAsync(BOTTLE_CHANGE_POSITION);
-        await DriveToPositionAsync(bottleChangePosition.Position);
+        await DriveToPositionAsync(bottleChangePosition?.Position);
         await _spiritDispenserControl.GoToBottleChangePosition();
     }
 

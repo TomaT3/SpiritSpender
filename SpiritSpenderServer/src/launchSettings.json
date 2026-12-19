@@ -7,8 +7,6 @@
       "composeLaunchServiceName": "spiritspenderserver",
       "composeLaunchUrl": "{Scheme}://localhost:{ServicePort}/swagger",
       "serviceActions": {
-        "mongo": "StartWithoutDebugging",
-        "mongo-express": "StartWithoutDebugging",
         "spiritspenderserver": "StartDebugging"
       }
     }

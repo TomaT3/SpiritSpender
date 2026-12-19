@@ -1,12 +1,10 @@
 ﻿namespace SpiritSpenderServer.Persistence.SpiritDispenserSettings;
 
-using MongoDB.Bson.Serialization.Attributes;
 using Newtonsoft.Json;
 using UnitsNet;
 
 public class SpiritDispenserSetting
 {
-    [BsonId]
     [JsonProperty]
     public string? Name { get; set; }
 

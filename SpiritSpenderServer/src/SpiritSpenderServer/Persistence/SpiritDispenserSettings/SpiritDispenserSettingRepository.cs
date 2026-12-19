@@ -1,57 +1,74 @@
-﻿namespace SpiritSpenderServer.Persistence.SpiritDispenserSettings;
+namespace SpiritSpenderServer.Persistence.SpiritDispenserSettings;
 
-using MongoDB.Driver;
+using UnitsNet;
 
 public class SpiritDispenserSettingRepository : ISpiritDispenserSettingRepository
 {
-    private readonly ISpiritSpenderDBContext _context;
+    private readonly SpiritSpenderDatabase _database;
 
-    public SpiritDispenserSettingRepository(ISpiritSpenderDBContext context)
-    {
-        _context = context;
-    }
+    public SpiritDispenserSettingRepository(SpiritSpenderDatabase database) => _database = database;
 
-    public async Task<IEnumerable<SpiritDispenserSetting>> GetAllSpiritDispenserSettings()
-    {
-        return await _context
-                        .SpiritDispenserSettings
-                        .Find(_ => true)
-                        .ToListAsync();
-    }
+    public async Task<SpiritDispenserSetting?> GetSpiritDispenserSetting(string name)
+        => (await _database.QueryAsync(
+            """
+            SELECT Name,
+                   DriveTimeFromBottleChangeToHomePosSeconds,
+                   DriveTimeFromHomePosToBottleChangeSeconds,
+                   DriveTimeFromHomeToReleasePositionSeconds,
+                   DriveTimeFromReleaseToHomePositionSeconds,
+                   WaitTimeUntilSpiritIsReleasedSeconds,
+                   WaitTimeUntilSpiritIsRefilledSeconds
+            FROM SpiritDispenserSettings WHERE Name = $name
+            """,
+            reader => new SpiritDispenserSetting
+            {
+                Name = reader.GetString(0),
+                DriveTimeFromBottleChangeToHomePos = Duration.FromSeconds(reader.GetDouble(1)),
+                DriveTimeFromHomePosToBottleChange = Duration.FromSeconds(reader.GetDouble(2)),
+                DriveTimeFromHomeToReleasePosition = Duration.FromSeconds(reader.GetDouble(3)),
+                DriveTimeFromReleaseToHomePosition = Duration.FromSeconds(reader.GetDouble(4)),
+                WaitTimeUntilSpiritIsReleased = Duration.FromSeconds(reader.GetDouble(5)),
+                WaitTimeUntilSpiritIsRefilled = Duration.FromSeconds(reader.GetDouble(6)),
+            },
+            ("$name", name))).SingleOrDefault();
 
-    public Task<SpiritDispenserSetting> GetSpiritDispenserSetting(string name)
-    {
-        FilterDefinition<SpiritDispenserSetting> filter = Builders<SpiritDispenserSetting>.Filter.Eq(m => m.Name, name);
-        return _context
-                .SpiritDispenserSettings
-                .Find(filter)
-                .FirstOrDefaultAsync();
-    }
+    public Task Create(SpiritDispenserSetting setting)
+        => _database.ExecuteAsync(
+            """
+            INSERT INTO SpiritDispenserSettings (
+                Name,
+                DriveTimeFromBottleChangeToHomePosSeconds,
+                DriveTimeFromHomePosToBottleChangeSeconds,
+                DriveTimeFromHomeToReleasePositionSeconds,
+                DriveTimeFromReleaseToHomePositionSeconds,
+                WaitTimeUntilSpiritIsReleasedSeconds,
+                WaitTimeUntilSpiritIsRefilledSeconds)
+            VALUES ($name, $bottleChangeToHome, $homeToBottleChange, $homeToRelease, $releaseToHome, $released, $refilled)
+            """,
+            Parameters(setting));
 
-    public async Task Create(SpiritDispenserSetting spiritDispenserSetting)
-    {
-        await _context.SpiritDispenserSettings.InsertOneAsync(spiritDispenserSetting);
-    }
+    public async Task<bool> Update(SpiritDispenserSetting setting)
+        => await _database.ExecuteAsync(
+            """
+            UPDATE SpiritDispenserSettings SET
+                DriveTimeFromBottleChangeToHomePosSeconds = $bottleChangeToHome,
+                DriveTimeFromHomePosToBottleChangeSeconds = $homeToBottleChange,
+                DriveTimeFromHomeToReleasePositionSeconds = $homeToRelease,
+                DriveTimeFromReleaseToHomePositionSeconds = $releaseToHome,
+                WaitTimeUntilSpiritIsReleasedSeconds = $released,
+                WaitTimeUntilSpiritIsRefilledSeconds = $refilled
+            WHERE Name = $name
+            """,
+            Parameters(setting)) > 0;
 
-    public async Task<bool> Update(SpiritDispenserSetting spiritDispenserSetting)
+    private static (string, object?)[] Parameters(SpiritDispenserSetting setting) => new (string, object?)[]
     {
-        ReplaceOneResult updateResult =
-            await _context
-                    .SpiritDispenserSettings
-                    .ReplaceOneAsync(
-                        filter: g => g.Name == spiritDispenserSetting.Name,
-                        replacement: spiritDispenserSetting);
-        return updateResult.IsAcknowledged
-                && updateResult.ModifiedCount > 0;
-    }
-
-    public async Task<bool> Delete(string name)
-    {
-        FilterDefinition<SpiritDispenserSetting> filter = Builders<SpiritDispenserSetting>.Filter.Eq(m => m.Name, name);
-        DeleteResult deleteResult = await _context
-                                            .SpiritDispenserSettings
-                                          .DeleteOneAsync(filter);
-        return deleteResult.IsAcknowledged
-            && deleteResult.DeletedCount > 0;
-    }
+        ("$name", setting.Name),
+        ("$bottleChangeToHome", setting.DriveTimeFromBottleChangeToHomePos.Seconds),
+        ("$homeToBottleChange", setting.DriveTimeFromHomePosToBottleChange.Seconds),
+        ("$homeToRelease", setting.DriveTimeFromHomeToReleasePosition.Seconds),
+        ("$releaseToHome", setting.DriveTimeFromReleaseToHomePosition.Seconds),
+        ("$released", setting.WaitTimeUntilSpiritIsReleased.Seconds),
+        ("$refilled", setting.WaitTimeUntilSpiritIsRefilled.Seconds),
+    };
 }

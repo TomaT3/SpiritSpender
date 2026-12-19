@@ -1,57 +1,38 @@
-﻿namespace SpiritSpenderServer.Persistence.StatusLampSettings;
+namespace SpiritSpenderServer.Persistence.StatusLampSettings;
 
-using MongoDB.Driver;
+using UnitsNet;
 
 public class StatusLampSettingRepository : IStatusLampSettingRepository
 {
-    private readonly ISpiritSpenderDBContext _context;
+    private readonly SpiritSpenderDatabase _database;
 
-    public StatusLampSettingRepository(ISpiritSpenderDBContext context)
-    {
-        _context = context;
-    }
+    public StatusLampSettingRepository(SpiritSpenderDatabase database) => _database = database;
 
-    public async Task<IEnumerable<StatusLampSetting>> GetStatusLampSettings()
-    {
-        return await _context
-                        .StatusLampSettings
-                        .Find(_ => true)
-                        .ToListAsync();
-    }
+    public async Task<StatusLampSetting?> GetStatusLampSetting(string name)
+        => (await _database.QueryAsync(
+            "SELECT Name, BlinkTimeOnSeconds, BlinkTimeOffSeconds FROM StatusLampSettings WHERE Name = $name",
+            reader => new StatusLampSetting
+            {
+                Name = reader.GetString(0),
+                BlinkTimeOn = Duration.FromSeconds(reader.GetDouble(1)),
+                BlinkTimeOff = Duration.FromSeconds(reader.GetDouble(2)),
+            },
+            ("$name", name))).SingleOrDefault();
 
-    public Task<StatusLampSetting> GetStatusLampSetting(string name)
-    {
-        FilterDefinition<StatusLampSetting> filter = Builders<StatusLampSetting>.Filter.Eq(m => m.Name, name);
-        return _context
-                .StatusLampSettings
-                .Find(filter)
-                .FirstOrDefaultAsync();
-    }
-
-    public async Task Create(StatusLampSetting setting)
-    {
-        await _context.StatusLampSettings.InsertOneAsync(setting);
-    }
+    public Task Create(StatusLampSetting setting)
+        => _database.ExecuteAsync(
+            "INSERT INTO StatusLampSettings (Name, BlinkTimeOnSeconds, BlinkTimeOffSeconds) VALUES ($name, $on, $off)",
+            Parameters(setting));
 
     public async Task<bool> Update(StatusLampSetting setting)
-    {
-        ReplaceOneResult updateResult =
-            await _context
-                    .StatusLampSettings
-                    .ReplaceOneAsync(
-                        filter: g => g.Name == setting.Name,
-                        replacement: setting);
-        return updateResult.IsAcknowledged
-                && updateResult.ModifiedCount > 0;
-    }
+        => await _database.ExecuteAsync(
+            "UPDATE StatusLampSettings SET BlinkTimeOnSeconds = $on, BlinkTimeOffSeconds = $off WHERE Name = $name",
+            Parameters(setting)) > 0;
 
-    public async Task<bool> Delete(string name)
+    private static (string, object?)[] Parameters(StatusLampSetting setting) => new (string, object?)[]
     {
-        FilterDefinition<StatusLampSetting> filter = Builders<StatusLampSetting>.Filter.Eq(m => m.Name, name);
-        DeleteResult deleteResult = await _context
-                                          .StatusLampSettings
-                                          .DeleteOneAsync(filter);
-        return deleteResult.IsAcknowledged
-            && deleteResult.DeletedCount > 0;
-    }
+        ("$name", setting.Name),
+        ("$on", setting.BlinkTimeOn.Seconds),
+        ("$off", setting.BlinkTimeOff.Seconds),
+    };
 }
