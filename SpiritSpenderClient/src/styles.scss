@@ -1,4 +1,47 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+@use '@fontsource-variable/saira';
+@use '@fontsource/saira-stencil-one';
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+// The colors are those of the machine: control cabinet, plywood, bottle, signal tower
+html {
+  --cabinet: #d3d8d5;
+  --panel: #eef1ee;
+  --birch: #e2c38f;
+  --bottle-green: #155c43;
+  --spirit: #d17a12;
+  --signal-red: #d01c27;
+  --signal-green: #1fa85a;
+  --ink: #17302a;
+  --stencil: 'Saira Stencil One', 'Saira Variable', sans-serif;
+
+  height: 100%;
+  color-scheme: light;
+
+  @include mat.theme((
+    color: mat.$green-palette,
+    typography: (
+      plain-family: "'Saira Variable', sans-serif",
+      brand-family: "'Saira Stencil One', sans-serif"
+    ),
+    density: 0
+  ));
+  @include mat.theme-overrides((
+    primary: var(--bottle-green),
+    on-primary: #ffffff,
+    surface: var(--cabinet),
+    surface-container-high: var(--panel),
+    surface-variant: var(--panel),
+    on-surface: var(--ink),
+    on-surface-variant: #3d524b,
+    outline: #61736c,
+    outline-variant: #9eaaa4
+  ));
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  background: var(--cabinet);
+  color: var(--ink);
+  font: 400 1rem/1.5 'Saira Variable', sans-serif;
+}

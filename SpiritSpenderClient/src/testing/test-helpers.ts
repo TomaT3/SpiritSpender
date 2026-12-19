@@ -1,6 +1,7 @@
 import { ComponentFixture } from '@angular/core/testing';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import { vi } from 'vitest';
+import { MachineState } from '../app/shared/types/machine-state';
 
 /** Lets pending promises finish and updates the view. Unlike whenStable() it does not wait for open requests. */
 export async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
@@ -42,5 +43,20 @@ export function fakeHub(): (method: string, data: unknown) => void {
       throw new Error(`Nobody listens to ${method}`);
     }
     handler(data);
+  };
+}
+
+/** A machine that is referenced and ready to pour, with the given differences */
+export function machineState(change: Partial<MachineState> = {}): MachineState {
+  return {
+    automatic: 'Ready',
+    axes: 'Ready',
+    dispenser: 'Ready',
+    isEmergencyStopPressed: false,
+    areAxesReferenced: true,
+    dispenserPosition: 'Home',
+    dispenserTarget: 'Home',
+    dispenserDrivingTimeInMs: 0,
+    ...change
   };
 }

@@ -1,6 +1,8 @@
-<button mat-fab color="warn" aria-label="Go to bottle change position" (click)="goToBottleChangePosition()">
-  <mat-icon class="rotate-180-scale" svgIcon="bottleChangePositionIcon"></mat-icon>
+<button mat-stroked-button [class.next-step]="isReferenceNeeded()" (click)="referenceAllAxis()">
+  <mat-icon svgIcon="referenceAllAxisIcon"></mat-icon>
+  Reference axes
 </button>
-<button mat-fab color="warn" aria-label="Reference all axes" (click)="referenceAllAxis()">
-  <mat-icon class="scale" svgIcon="referenceAllAxisIcon"></mat-icon>
+<button mat-stroked-button (click)="goToBottleChangePosition()">
+  <mat-icon class="upside-down" svgIcon="bottleChangePositionIcon"></mat-icon>
+  Change bottle
 </button>

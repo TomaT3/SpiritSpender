@@ -2,15 +2,15 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeHub, findButton, inputs, settle } from '../../../testing/test-helpers';
+import { fakeHub, findButton, machineState, settle } from '../../../testing/test-helpers';
 import { PositionSettting, Quantity } from '../../shared/types/position-settings';
 import { AutomaticMainComponent } from './automatic-main.component';
 
 const API = 'http://localhost:5000/api';
 
 function positionSettings(quantities: Quantity[]): PositionSettting[] {
-  const zero = { Unit: 'LengthUnit.Millimeter', Value: 0 };
-  return quantities.map((quantity, index) => ({ number: index + 1, quantity, position: { x: zero, y: zero } }));
+  const millimeters = (value: number) => ({ Unit: 'LengthUnit.Millimeter', Value: value });
+  return quantities.map((quantity, index) => ({ number: index + 1, quantity, position: { x: millimeters(12 + index * 70.7), y: millimeters(2) } }));
 }
 
 describe('AutomaticMainComponent', () => {
@@ -18,10 +18,10 @@ describe('AutomaticMainComponent', () => {
   let http: HttpTestingController;
   let sendFromServer: (method: string, data: unknown) => void;
 
-  const labels = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('app-position-quantity button'))
+  const labels = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('app-shot-glass button'))
     .map(button => button.getAttribute('aria-label'));
   const tapGlass = (positionNumber: number) =>
-    (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('app-position-quantity button')[positionNumber - 1].click();
+    (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('app-shot-glass button')[positionNumber - 1].click();
   const confirmQuantity = async (positionNumber: number, sent: Quantity, stored: Quantity) => {
     const url = `${API}/ShotGlassPositions/${positionNumber}/quantity`;
     const request = http.expectOne({ method: 'PUT', url });
@@ -37,7 +37,7 @@ describe('AutomaticMainComponent', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(AutomaticMainComponent);
-    fixture.detectChanges();
+    await settle(fixture);
     http.expectOne(`${API}/ShotGlassPositions`).flush(positionSettings([Quantity.empty, Quantity.empty, Quantity.doubleShot]));
     await settle(fixture);
   });
@@ -75,7 +75,7 @@ describe('AutomaticMainComponent', () => {
     tapGlass(1);
     await confirmQuantity(1, Quantity.oneShot, Quantity.oneShot);
 
-    findButton(fixture, 'Clear spirit positions').click();
+    findButton(fixture, 'Clear all glasses').click();
     http.expectOne({ method: 'PUT', url: `${API}/ShotGlassPositions/clear` })
       .flush(positionSettings([Quantity.empty, Quantity.empty, Quantity.empty]));
     await settle(fixture);
@@ -83,25 +83,55 @@ describe('AutomaticMainComponent', () => {
     expect(labels()).toEqual(['Position 1: empty', 'Position 2: empty', 'Position 3: empty']);
   });
 
-  it('starts pouring', () => {
+  it('starts pouring', async () => {
+    sendFromServer('StateChanged', machineState());
+    await settle(fixture);
+
     findButton(fixture, 'Release the spirit').click();
 
     http.expectOne({ method: 'POST', url: `${API}/automatic/release-the-spirit` }).flush({});
   });
 
-  it('shows the position sent by the server, also when the page is opened again', async () => {
-    const shown = () => inputs(fixture).map(input => input.value);
-    expect(shown()).toEqual(['', '']);
+  it('only offers pouring when the machine is ready and a glass is selected', async () => {
+    const isOffered = async () => {
+      await settle(fixture);
+      return !findButton(fixture, 'Release the spirit').disabled;
+    };
+    expect(await isOffered()).toBe(false);
+
+    sendFromServer('StateChanged', machineState({ automatic: 'NotReady', areAxesReferenced: false }));
+    expect(await isOffered()).toBe(false);
+
+    sendFromServer('StateChanged', machineState());
+    expect(await isOffered()).toBe(true);
+
+    findButton(fixture, 'Clear all glasses').click();
+    http.expectOne(`${API}/ShotGlassPositions/clear`).flush(positionSettings([Quantity.empty]));
+    expect(await isOffered()).toBe(false);
+  });
+
+  it('shows the position sent by the server and marks the glass below the bottle, also when the page is opened again', async () => {
+    const element = () => fixture.nativeElement as HTMLElement;
+    const coordinates = () => Array.from(element().querySelectorAll('dd')).map(value => value.textContent);
+    const marked = () => Array.from(element().querySelectorAll('.below-bottle')).map(button => button.getAttribute('aria-label'));
 
     // Same message as in SignalRTests.cs of the server
     sendFromServer('PositionChanged', JSON.parse('{"x":{"Unit":"LengthUnit.Millimeter","Value":82.7},"y":{"Unit":"LengthUnit.Millimeter","Value":2.0}}'));
     await settle(fixture);
-    expect(shown()).toEqual(['82.70', '2.00']);
+    expect(coordinates()).toEqual(['unknown', 'unknown']);
+    expect(marked()).toEqual([]);
+
+    // Same message as in SignalRTests.cs of the server
+    sendFromServer('StateChanged', JSON.parse('{"automatic":"Ready","axes":"Ready","dispenser":"Ready","isEmergencyStopPressed":false,"areAxesReferenced":true,"dispenserPosition":"BottleChange","dispenserTarget":"BottleChange","dispenserDrivingTimeInMs":0}'));
+    await settle(fixture);
+    expect(coordinates()).toEqual(['82.7 mm', '2.0 mm']);
+    expect(marked()).toEqual(['Position 2: empty']);
 
     fixture.destroy();
     fixture = TestBed.createComponent(AutomaticMainComponent);
-    fixture.detectChanges();
+    await settle(fixture);
     http.expectOne(`${API}/ShotGlassPositions`).flush([]);
-    expect(shown()).toEqual(['82.70', '2.00']);
+    await settle(fixture);
+    expect(coordinates()).toEqual(['82.7 mm', '2.0 mm']);
   });
 });

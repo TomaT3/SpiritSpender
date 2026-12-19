@@ -31,6 +31,8 @@
         NcState CurrentState { get; }
         Task InitAsync();
         Position CurrentAxisPosition { get; }
+        /// <summary>False means that <see cref="CurrentAxisPosition"/> is not reliable. Updated before each new status.</summary>
+        bool IsReferenced { get; }
         /// <summary>
         /// Blocks until the target is reached. Returns false if the axes are not referenced or if the
         /// movement was aborted by the emergency stop, an alarm or a timeout.
@@ -115,6 +117,8 @@
 
         public Position CurrentAxisPosition { get; private set; }
 
+        public bool IsReferenced { get; private set; }
+
         private void MessageReceivedHandler(string message)
         {
             MessageReceived?.Invoke(message);
@@ -198,7 +202,11 @@
 
         private bool AreAllAxesReferenced => AllAxes.All(_referencedAxes.Contains);
 
-        private void PublishStatus() => _statusSubject.OnNext(GetStatus());
+        private void PublishStatus()
+        {
+            IsReferenced = AreAllAxesReferenced;
+            _statusSubject.OnNext(GetStatus());
+        }
 
         private Status GetStatus()
         {

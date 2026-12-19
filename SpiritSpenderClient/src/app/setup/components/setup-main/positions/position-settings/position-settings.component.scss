@@ -1,5 +1,7 @@
 :host {
   // At most four in a row, like the glasses on the machine
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(280px, 25%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(280px, 22%), 1fr));
+  gap: 28px 32px;
+  padding: 20px 12px;
 }

@@ -3,12 +3,10 @@
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 12px 8px;
-  padding: 8px;
-  border: 1px solid black;
 }
 
 h4 {
   grid-column: 1 / -1;
   margin: 0;
-  text-align: center;
+  font: 1.25rem var(--stencil);
 }

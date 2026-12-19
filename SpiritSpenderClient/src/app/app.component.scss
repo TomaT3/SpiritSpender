@@ -1,3 +1,61 @@
-.spacer {
-  flex: 1 1 auto;
+@use '@angular/material' as mat;
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 4px 20px;
+  padding: 0 12px;
+  background: var(--bottle-green);
+  color: #ffffff;
+
+  @include mat.tabs-overrides((
+    divider-color: transparent,
+    active-indicator-color: #ffffff,
+    active-hover-indicator-color: #ffffff,
+    active-focus-indicator-color: #ffffff,
+    active-label-text-color: #ffffff,
+    active-hover-label-text-color: #ffffff,
+    active-focus-label-text-color: #ffffff,
+    inactive-label-text-color: #d5e6de,
+    inactive-hover-label-text-color: #ffffff,
+    inactive-focus-label-text-color: #ffffff,
+    label-text-size: 1rem
+  ));
+}
+
+.name {
+  font: 1.375rem var(--stencil);
+}
+
+nav {
+  flex: 1;
+  min-width: 0;
+}
+
+.mat-mdc-tab-link {
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.version {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: .875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+  }
+}
+
+@media (max-width: 400px) {
+  header { column-gap: 8px; }
+  .name { font-size: 1.125rem; }
 }

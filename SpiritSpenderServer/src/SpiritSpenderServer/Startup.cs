@@ -60,6 +60,7 @@ public class Startup
         services.AddSingleton<IYAxisConfiguration, YAxisConfiguration>();
 
         services.AddSingleton<AxisHubInformer>();
+        services.AddSingleton<MachineHubInformer>();
         services.AddSingleton<NcCommunicationHubInformer>();
 
         RegisterHostedServices(services);
@@ -123,6 +124,7 @@ public class Startup
         {
             endpoints.MapControllers();
             endpoints.MapHub<AxisHub>("/signal-r/axis");
+            endpoints.MapHub<MachineHub>("/signal-r/machine");
             endpoints.MapHub<NcCommunicationHub>("/signal-r/nc-communication");
         });
     }

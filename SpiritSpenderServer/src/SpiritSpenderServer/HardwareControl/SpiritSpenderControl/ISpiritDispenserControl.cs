@@ -6,6 +6,7 @@ public interface ISpiritDispenserControl : IComponentWithStatus
 {
     SpiritDispenserSetting SpiritDispenserSetting { get; }
     SpiritDispenserPosition CurrentPosition { get; }
+    IObservable<SpiritDispenserMovement> GetMovementObservable();
     Task InitAsync();
     Task UpdateSettingsAsync(SpiritDispenserSetting setting);
     Task ReferenceDriveAsync();

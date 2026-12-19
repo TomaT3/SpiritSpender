@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AutomaticApiService } from '../../services/automatic-api.service';
@@ -12,6 +12,8 @@ import { AutomaticApiService } from '../../services/automatic-api.service';
 })
 export class AutomaticActionsComponent {
   private readonly automaticApiService = inject(AutomaticApiService);
+
+  readonly isReferenceNeeded = input.required<boolean>();
 
   protected async referenceAllAxis(): Promise<void> {
     await this.automaticApiService.referenceAllAxis();

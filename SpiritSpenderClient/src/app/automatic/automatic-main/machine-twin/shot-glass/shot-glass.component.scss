@@ -1,0 +1,38 @@
+button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline: 3px solid var(--bottle-green);
+    outline-offset: -2px;
+  }
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hole-edge { fill: #a87a42; }
+.hole { fill: #4b3317; }
+.glass { fill: #ffffff; fill-opacity: .12; stroke: #ffffff; stroke-width: 1.8; stroke-linejoin: round; }
+.spirit { fill: var(--spirit); }
+
+text {
+  fill: #5a3c18;
+  font: 13px var(--stencil);
+  text-anchor: middle;
+}
+
+.below-bottle {
+  .hole-edge { stroke: var(--bottle-green); stroke-width: 4; }
+  text { fill: var(--bottle-green); }
+}
