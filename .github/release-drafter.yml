@@ -1,6 +1,6 @@
 name-template: 'SpiritSpender v$RESOLVED_VERSION ⛽🥃🤘'
 tag-template: 'v$RESOLVED_VERSION'
-change-template: '- $TITLE (#$NUMBER) @$AUTHOR'
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
 change-title-escapes: '\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks
 template: |
   ## What's Changed
@@ -10,32 +10,31 @@ template: |
   Contributors: $CONTRIBUTORS
 categories:
   - title: 'Breaking 💥'
-    label: 'breaking'
+    semver-increment: 'major'
+    when:
+      label: 'breaking'
   - title: 'Features 🚀'
-    labels:
-      - 'enhancement'
-      - 'feature'
+    semver-increment: 'minor'
+    when:
+      labels:
+        - 'enhancement'
+        - 'feature'
   - title: 'Bug Fixes 🐛'
-    label: 'bug'
+    semver-increment: 'patch'
+    when:
+      label: 'bug'
   - title: 'Maintenance 🧰'
-    label: 'refactoring'
+    semver-increment: 'patch'
+    when:
+      label: 'refactoring'
   - title: 'Documentation 📜'
-    label: 'docs'
+    semver-increment: 'patch'
+    when:
+      label: 'docs'
   - title: 'Dependency Updates 🔀'
-    label: 'dependencies'
-
-version-resolver:
-  major:
-    labels:
-      - 'breaking'
-  minor:
-    labels:
-      - 'enhancement'
-      - 'feature'
-  patch:
-    labels:
-      - 'bug'
-      - 'refactoring'
-      - 'docs'
-      - 'dependencies'
-  default: patch
+    semver-increment: 'patch'
+    when:
+      label: 'dependencies'
+  # Fallback if no label matches
+  - type: 'version-resolver'
+    semver-increment: 'patch'
