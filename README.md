@@ -55,21 +55,34 @@ cd SpiritSpenderServer/src
 dotnet test SpiritSpenderServer.Tests
 ```
 
-To run the whole server in simulation mode (GPIOs and the ESP32 with FluidNC are simulated):
+To run the whole server in simulation mode (GPIOs and the ESP32 with FluidNC are simulated), start Docker (e.g. Docker Desktop) and run:
 ```
 cd SpiritSpenderServer/src
 docker compose up --build
 ```
 The API is then available at http://localhost:5000/swagger.
 
-The client needs Node.js 24. It connects to the server on localhost:
+The server also runs in simulation mode without Docker, using the .NET 10 SDK (PowerShell):
+```
+cd SpiritSpenderServer/src/SpiritSpenderServer
+$env:CommonServerSettings__UseSimulation = "true"
+dotnet run
+```
+In Bash, use `CommonServerSettings__UseSimulation=true dotnet run` instead. Without this variable the server expects the real hardware.
+
+The client needs Node.js 24. It connects to the server on localhost. The server keeps running, so use a second terminal:
 ```
 cd SpiritSpenderClient
 npm ci
 npm start
-npm test
 ```
 The client is then available at http://localhost:4200.
+
+To run the client tests (no server needed):
+```
+cd SpiritSpenderClient
+npm test
+```
 
 ## Docker images
 Pushing a version tag (e.g. by publishing a release) runs the tests and then publishes the images for the Raspberry Pi (arm64):
